@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hline-workbench"
+version = "1.0.0"
+description = "Un visor y banco de trabajo pequeño para espectros de la línea H I de 21 cm."
+readme = "README.md"
+authors = [
+    { name = "Loren", email = "lorenhey@example.com" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "astropy",
+    "PySide6",
+    "pyqtgraph"
+]
+requires-python = ">=3.9"
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-qt"
+]
+
+[project.scripts]
+hline = "hline_workbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
