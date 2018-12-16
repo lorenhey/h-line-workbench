@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hline-workbench"
-version = "1.0.0"
-description = "Un visor y banco de trabajo pequeño para espectros de la línea H I de 21 cm."
+version = "2.0.0"
+description = "Un visor y banco de trabajo pequeño para espectros de la línea H I de 21 cm, perfil Doppler/LSR y curva de rotación galáctica."
 readme = "README.md"
 authors = [
     { name = "Loren", email = "lorenhey@example.com" }
@@ -18,6 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
 dependencies = [
@@ -41,3 +42,7 @@ hline = "hline_workbench.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
