@@ -1,41 +1,37 @@
 /**
  * H-Line Workbench - Core Scientific & Astrophysical Engine
- * Precise 21 cm Neutral Hydrogen (H I) Spectral Processing
+ * 21 cm Neutral Hydrogen (H I) Spectral Processing
+ * Dedicated to the Public Domain under CC0 1.0 Universal.
  */
 
 (function (window) {
   'use strict';
 
-  // Fundamental physical and astronomical constants
   const CONSTANTS = {
-    C_KMS: 299792.458,                     // Speed of light in vacuum (km/s)
-    HI_REST_FREQ_MHZ: 1420.405751768,      // H I hyperfine rest frequency (MHz)
-    REST_WAVELENGTH_M: 0.21106114,         // Rest wavelength (m) = 21.106 cm
-    KB: 1.380649e-23,                      // Boltzmann constant (J/K)
-    MASS_H_KG: 1.6735575e-27,              // Mass of neutral hydrogen atom (kg)
-    N_HI_COEFF: 1.8224e18,                 // Optically thin column density coefficient [cm^-2 / (K * km/s)]
-    // IAU Standard Solar Motion toward Apex (alpha = 18h, delta = +30 deg):
-    V_SOLAR_KMS: 20.0,                     // Solar motion relative to LSR (km/s)
-    L_SOLAR_DEG: 56.2,                     // Solar apex galactic longitude (deg)
-    B_SOLAR_DEG: 22.8,                     // Solar apex galactic latitude (deg)
-    // Galactic rotation standards:
-    R0_KPC: 8.122,                         // Galactocentric distance of Sun (kpc) - modern Gaia / VLBI
-    THETA0_KMS: 220.0                      // Orbital speed of LSR around Galactic Center (km/s)
+    C_KMS: 299792.458,                     // Speed of light in vacuum [km/s]
+    HI_REST_FREQ_MHZ: 1420.405751768,      // H I hyperfine rest frequency [MHz]
+    REST_WAVELENGTH_CM: 21.1061140542,     // Rest wavelength [cm]
+    KB: 1.380649e-23,                      // Boltzmann constant [J/K]
+    MASS_H_KG: 1.6735575e-27,              // Mass of neutral hydrogen atom [kg]
+    N_HI_COEFF: 1.8224e18,                 // Optically thin column density factor [cm^-2 / (K km/s)]
+    // IAU standard solar motion toward apex (alpha = 18h, delta = +30 deg, B1900):
+    V_SOLAR_KMS: 20.0,                     // Solar speed relative to LSR [km/s]
+    L_SOLAR_DEG: 56.2,                     // Solar apex galactic longitude [deg]
+    B_SOLAR_DEG: 22.8,                     // Solar apex galactic latitude [deg]
+    // Galactic rotation reference constants:
+    R0_KPC: 8.122,                         // Galactocentric solar radius [kpc]
+    THETA0_KMS: 220.0                      // Circular speed at solar circle [km/s]
   };
 
   class HLineEngine {
     constructor() {
       this.constants = CONSTANTS;
-      this.audioCtx = null;
-      this.isPlayingAudio = false;
-      this.audioNodes = [];
     }
 
     /**
      * Converts frequency in MHz to radial velocity in km/s.
-     * @param {number|number[]} freqMhz Frequency in MHz
-     * @param {string} convention 'radio', 'optical', or 'relativistic'
-     * @returns {number|number[]} Radial velocity in km/s
+     * @param {number|number[]} freqMhz
+     * @param {'radio'|'optical'|'relativistic'} convention
      */
     frequencyToVelocity(freqMhz, convention = 'radio') {
       const nu0 = CONSTANTS.HI_REST_FREQ_MHZ;
@@ -43,17 +39,14 @@
 
       const convertOne = (nu) => {
         if (convention === 'optical') {
-          // v = c * (nu0 - nu) / nu
           return c * (nu0 - nu) / nu;
-        } else if (convention === 'relativistic') {
-          // v = c * (nu0^2 - nu^2) / (nu0^2 + nu^2)
-          const nu0_sq = nu0 * nu0;
-          const nu_sq = nu * nu;
-          return c * (nu0_sq - nu_sq) / (nu0_sq + nu_sq);
-        } else {
-          // Radio convention (default): v = c * (nu0 - nu) / nu0
-          return c * (nu0 - nu) / nu0;
         }
+        if (convention === 'relativistic') {
+          const nu0Sq = nu0 * nu0;
+          const nuSq = nu * nu;
+          return c * (nu0Sq - nuSq) / (nu0Sq + nuSq);
+        }
+        return c * (nu0 - nu) / nu0;
       };
 
       return Array.isArray(freqMhz) ? freqMhz.map(convertOne) : convertOne(freqMhz);
@@ -61,9 +54,8 @@
 
     /**
      * Converts radial velocity in km/s to frequency in MHz.
-     * @param {number|number[]} velKms Radial velocity in km/s
-     * @param {string} convention 'radio', 'optical', or 'relativistic'
-     * @returns {number|number[]} Frequency in MHz
+     * @param {number|number[]} velKms
+     * @param {'radio'|'optical'|'relativistic'} convention
      */
     velocityToFrequency(velKms, convention = 'radio') {
       const nu0 = CONSTANTS.HI_REST_FREQ_MHZ;
@@ -72,60 +64,54 @@
       const convertOne = (v) => {
         if (convention === 'optical') {
           return nu0 / (1.0 + v / c);
-        } else if (convention === 'relativistic') {
+        }
+        if (convention === 'relativistic') {
           const beta = v / c;
           return nu0 * Math.sqrt((1.0 - beta) / (1.0 + beta));
-        } else {
-          // Radio
-          return nu0 * (1.0 - v / c);
         }
+        return nu0 * (1.0 - v / c);
       };
 
       return Array.isArray(velKms) ? velKms.map(convertOne) : convertOne(velKms);
     }
 
     /**
-     * Computes the Local Standard of Rest (LSR) velocity projection offset:
+     * Analytical projection of IAU standard solar motion onto (l, b):
      * v_LSR = v_topo + delta_v_LSR
-     * @param {number} l_deg Galactic longitude in degrees
-     * @param {number} b_deg Galactic latitude in degrees
-     * @returns {number} delta_v_lsr in km/s
+     * Note: does not include diurnal/orbital Earth velocity without epoch + site.
      */
-    computeLsrOffset(l_deg, b_deg) {
+    computeLsrOffset(lDeg, bDeg) {
+      if (!Number.isFinite(lDeg) || !Number.isFinite(bDeg)) return null;
       const deg2rad = Math.PI / 180.0;
-      const l = l_deg * deg2rad;
-      const b = b_deg * deg2rad;
-      const l_sol = CONSTANTS.L_SOLAR_DEG * deg2rad;
-      const b_sol = CONSTANTS.B_SOLAR_DEG * deg2rad;
+      const l = lDeg * deg2rad;
+      const b = bDeg * deg2rad;
+      const lSol = CONSTANTS.L_SOLAR_DEG * deg2rad;
+      const bSol = CONSTANTS.B_SOLAR_DEG * deg2rad;
 
-      // Project standard solar motion vector onto line of sight (l, b):
-      // delta_v = v_sun * [ cos(b) cos(b_sun) cos(l - l_sun) + sin(b) sin(b_sun) ]
-      const proj = Math.cos(b) * Math.cos(b_sol) * Math.cos(l - l_sol) + Math.sin(b) * Math.sin(b_sol);
+      const proj = Math.cos(b) * Math.cos(bSol) * Math.cos(l - lSol) + Math.sin(b) * Math.sin(bSol);
       return CONSTANTS.V_SOLAR_KMS * proj;
     }
 
     /**
-     * Fits and subtracts a polynomial baseline of order deg from spectrum.
-     * @param {number[]} x Spectral axis (km/s or MHz)
-     * @param {number[]} y Intensities (K)
-     * @param {Array<[number, number]>} windows Line-free window intervals [[start, end], ...]
-     * @param {number} deg Polynomial degree (0, 1, 2, 3)
-     * @returns {{ subtracted: number[], baseline: number[], coeffs: number[] }}
+     * Fits and subtracts a polynomial baseline of degree deg (0..3).
+     * Optionally applies iterative 3-sigma clipping inside line-free windows.
      */
-    fitBaseline(x, y, windows, deg = 1) {
+    fitBaseline(x, y, windows, deg = 1, robust = false) {
       const n = x.length;
-      const fitX = [];
-      const fitY = [];
+      if (n === 0) {
+        return { subtracted: [], baseline: [], coeffs: [], usedPoints: 0, rmsResidual: 0 };
+      }
 
+      const xMinAll = Math.min(...x);
+      const xMaxAll = Math.max(...x);
+      const spanAll = xMaxAll - xMinAll || 1.0;
+
+      let fitIndices = [];
       for (let i = 0; i < n; i++) {
         const xi = x[i];
         let inWindow = false;
         if (!windows || windows.length === 0) {
-          // If no windows given, use the outer 15% edges on both sides
-          const xMin = Math.min(x[0], x[n - 1]);
-          const xMax = Math.max(x[0], x[n - 1]);
-          const span = xMax - xMin;
-          if (xi < xMin + 0.20 * span || xi > xMax - 0.20 * span) {
+          if (xi <= xMinAll + 0.18 * spanAll || xi >= xMaxAll - 0.18 * spanAll) {
             inWindow = true;
           }
         } else {
@@ -138,76 +124,117 @@
             }
           }
         }
-        if (inWindow) {
-          fitX.push(xi);
-          fitY.push(y[i]);
-        }
+        if (inWindow) fitIndices.push(i);
       }
 
-      const m = fitX.length;
-      if (m <= deg) {
-        // Fallback: return average or flat baseline
-        const avg = y.reduce((a, b) => a + b, 0) / (n || 1);
-        const bl = new Array(n).fill(avg);
-        return {
-          subtracted: y.map(v => v - avg),
-          baseline: bl,
-          coeffs: [avg]
-        };
-      }
-
-      // Normal equations for least squares polynomial fit: (A^T * A) c = A^T y
-      // Normalize x to [-1, 1] for numerical stability
-      let minVal = fitX[0];
-      let maxVal = fitX[0];
-      for (let i = 1; i < m; i++) {
-        if (fitX[i] < minVal) minVal = fitX[i];
-        if (fitX[i] > maxVal) maxVal = fitX[i];
-      }
-      const xRange = maxVal - minVal || 1.0;
-      const normX = fitX.map(v => 2.0 * (v - minVal) / xRange - 1.0);
-
-      const k = deg + 1;
-      const ata = Array.from({ length: k }, () => new Float64Array(k));
-      const aty = new Float64Array(k);
-
-      for (let i = 0; i < m; i++) {
-        const u = normX[i];
-        const val = fitY[i];
-        const pows = new Float64Array(k);
-        pows[0] = 1.0;
-        for (let p = 1; p < k; p++) pows[p] = pows[p - 1] * u;
-
-        for (let r = 0; r < k; r++) {
-          aty[r] += pows[r] * val;
-          for (let c = 0; c < k; c++) {
-            ata[r][c] += pows[r] * pows[c];
+      if (fitIndices.length <= deg) {
+        // Fallback to outer edges if user windows were empty
+        fitIndices = [];
+        for (let i = 0; i < n; i++) {
+          if (x[i] <= xMinAll + 0.18 * spanAll || x[i] >= xMaxAll - 0.18 * spanAll) {
+            fitIndices.push(i);
           }
         }
       }
 
-      // Solve linear system using Gaussian elimination with partial pivoting
-      const coeffsNorm = this._solveLinearSystem(ata, aty);
+      if (fitIndices.length <= deg) {
+        const avg = y.reduce((a, b) => a + b, 0) / n;
+        const bl = new Array(n).fill(avg);
+        return {
+          subtracted: y.map((v) => v - avg),
+          baseline: bl,
+          coeffs: [avg],
+          usedPoints: n,
+          rmsResidual: 0
+        };
+      }
 
-      // Evaluate baseline over all original x
+      const fitPoly = (indices) => {
+        const m = indices.length;
+        let minVal = x[indices[0]];
+        let maxVal = x[indices[0]];
+        for (let i = 1; i < m; i++) {
+          const xv = x[indices[i]];
+          if (xv < minVal) minVal = xv;
+          if (xv > maxVal) maxVal = xv;
+        }
+        const xRange = maxVal - minVal || 1.0;
+        const k = deg + 1;
+        const ata = Array.from({ length: k }, () => new Float64Array(k));
+        const aty = new Float64Array(k);
+
+        for (let i = 0; i < m; i++) {
+          const idx = indices[i];
+          const u = 2.0 * (x[idx] - minVal) / xRange - 1.0;
+          const val = y[idx];
+          const pows = new Float64Array(k);
+          pows[0] = 1.0;
+          for (let p = 1; p < k; p++) pows[p] = pows[p - 1] * u;
+
+          for (let r = 0; r < k; r++) {
+            aty[r] += pows[r] * val;
+            for (let c = 0; c < k; c++) {
+              ata[r][c] += pows[r] * pows[c];
+            }
+          }
+        }
+
+        const coeffsNorm = this._solveLinearSystem(ata, aty);
+        const evalAt = (xv) => {
+          const u = 2.0 * (xv - minVal) / xRange - 1.0;
+          let polyVal = 0.0;
+          let uPow = 1.0;
+          for (let p = 0; p < k; p++) {
+            polyVal += coeffsNorm[p] * uPow;
+            uPow *= u;
+          }
+          return polyVal;
+        };
+
+        return { coeffsNorm: Array.from(coeffsNorm), evalAt };
+      };
+
+      let activeIndices = fitIndices;
+      let fit = fitPoly(activeIndices);
+
+      if (robust && activeIndices.length > deg + 4) {
+        for (let iter = 0; iter < 3; iter++) {
+          const residuals = activeIndices.map((idx) => y[idx] - fit.evalAt(x[idx]));
+          const sorted = [...residuals].sort((a, b) => a - b);
+          const med = sorted[Math.floor(sorted.length / 2)];
+          const absDevs = sorted.map((r) => Math.abs(r - med)).sort((a, b) => a - b);
+          const mad = absDevs[Math.floor(absDevs.length / 2)];
+          const sigma = 1.4826 * mad;
+          if (sigma <= 1e-12) break;
+
+          const kept = activeIndices.filter((idx, k) => Math.abs(residuals[k] - med) <= 3.0 * sigma);
+          if (kept.length <= deg + 2 || kept.length === activeIndices.length) break;
+          activeIndices = kept;
+          fit = fitPoly(activeIndices);
+        }
+      }
+
       const baseline = new Array(n);
       const subtracted = new Array(n);
       for (let i = 0; i < n; i++) {
-        const u = 2.0 * (x[i] - minVal) / xRange - 1.0;
-        let polyVal = 0.0;
-        let uPow = 1.0;
-        for (let p = 0; p < k; p++) {
-          polyVal += coeffsNorm[p] * uPow;
-          uPow *= u;
-        }
-        baseline[i] = polyVal;
-        subtracted[i] = y[i] - polyVal;
+        const bv = fit.evalAt(x[i]);
+        baseline[i] = bv;
+        subtracted[i] = y[i] - bv;
       }
+
+      let sqSum = 0.0;
+      for (let i = 0; i < activeIndices.length; i++) {
+        const r = subtracted[activeIndices[i]];
+        sqSum += r * r;
+      }
+      const rmsResidual = activeIndices.length > 0 ? Math.sqrt(sqSum / activeIndices.length) : 0.0;
 
       return {
         subtracted,
         baseline,
-        coeffs: Array.from(coeffsNorm)
+        coeffs: fit.coeffsNorm,
+        usedPoints: activeIndices.length,
+        rmsResidual
       };
     }
 
@@ -226,7 +253,7 @@
         M[i] = M[maxRow];
         M[maxRow] = temp;
 
-        const pivot = M[i][i] || 1e-12;
+        const pivot = Math.abs(M[i][i]) > 1e-15 ? M[i][i] : 1e-15;
         for (let k = i + 1; k < n; k++) {
           const factor = M[k][i] / pivot;
           for (let j = i; j <= n; j++) {
@@ -235,31 +262,40 @@
         }
       }
 
-      const x = new Float64Array(n);
+      const sol = new Float64Array(n);
       for (let i = n - 1; i >= 0; i--) {
         let sum = M[i][n];
         for (let j = i + 1; j < n; j++) {
-          sum -= M[i][j] * x[j];
+          sum -= M[i][j] * sol[j];
         }
-        x[i] = sum / (M[i][i] || 1e-12);
+        const diag = Math.abs(M[i][i]) > 1e-15 ? M[i][i] : 1e-15;
+        sol[i] = sum / diag;
       }
-      return x;
+      return sol;
     }
 
     /**
-     * Applies smoothing: 'boxcar' (moving average) or 'gaussian'.
-     * @param {number[]} y Spectral array
-     * @param {string} method 'boxcar' or 'gaussian'
-     * @param {number} window Window width or sigma (channels)
-     * @returns {number[]} Smoothed array
+     * Non-destructive spectral smoothing: 'none', 'boxcar', 'gaussian', 'hanning'.
      */
-    smoothSpectrum(y, method = 'boxcar', window = 3) {
+    smoothSpectrum(y, method = 'none', windowSize = 3) {
       const n = y.length;
-      if (window <= 1 || n < 3) return [...y];
+      if (method === 'none' || n < 3) return [...y];
 
       const out = new Float64Array(n);
+
+      if (method === 'hanning') {
+        out[0] = 0.75 * y[0] + 0.25 * y[1];
+        for (let i = 1; i < n - 1; i++) {
+          out[i] = 0.25 * y[i - 1] + 0.5 * y[i] + 0.25 * y[i + 1];
+        }
+        out[n - 1] = 0.25 * y[n - 2] + 0.75 * y[n - 1];
+        return Array.from(out);
+      }
+
+      if (windowSize <= 1) return [...y];
+
       if (method === 'boxcar') {
-        const half = Math.floor(window / 2);
+        const half = Math.floor(windowSize / 2);
         for (let i = 0; i < n; i++) {
           let sum = 0.0;
           let count = 0;
@@ -269,53 +305,48 @@
           }
           out[i] = sum / count;
         }
-      } else {
-        // Gaussian smoothing
-        const sigma = Math.max(0.5, window);
-        const radius = Math.ceil(3 * sigma);
-        const kernel = [];
-        let kSum = 0.0;
-        for (let i = -radius; i <= radius; i++) {
-          const g = Math.exp(-0.5 * (i * i) / (sigma * sigma));
-          kernel.push(g);
-          kSum += g;
-        }
-        for (let k = 0; k < kernel.length; k++) kernel[k] /= kSum;
+        return Array.from(out);
+      }
 
-        for (let i = 0; i < n; i++) {
-          let sum = 0.0;
-          let wSum = 0.0;
-          for (let k = -radius; k <= radius; k++) {
-            const idx = i + k;
-            if (idx >= 0 && idx < n) {
-              const w = kernel[k + radius];
-              sum += y[idx] * w;
-              wSum += w;
-            }
+      // Gaussian smoothing: windowSize acts as FWHM-like or sigma in channels (sigma = windowSize / 2.35482, min 0.5)
+      const sigma = Math.max(0.5, windowSize / 2.35482);
+      const radius = Math.ceil(3 * sigma);
+      const kernel = [];
+      let kSum = 0.0;
+      for (let i = -radius; i <= radius; i++) {
+        const g = Math.exp(-0.5 * (i * i) / (sigma * sigma));
+        kernel.push(g);
+        kSum += g;
+      }
+      for (let k = 0; k < kernel.length; k++) kernel[k] /= kSum;
+
+      for (let i = 0; i < n; i++) {
+        let sum = 0.0;
+        let wSum = 0.0;
+        for (let k = -radius; k <= radius; k++) {
+          const idx = i + k;
+          if (idx >= 0 && idx < n) {
+            const w = kernel[k + radius];
+            sum += y[idx] * w;
+            wSum += w;
           }
-          out[i] = sum / (wSum || 1.0);
         }
+        out[i] = sum / (wSum || 1.0);
       }
       return Array.from(out);
     }
 
     /**
-     * Measures integrated spectral parameters inside ROI:
-     * - Peak intensity & Peak velocity
-     * - Centroid velocity <v>
-     * - Integrated area (K * km/s)
-     * - FWHM (Full Width at Half Maximum)
-     * - Velocity dispersion sigma_v
-     * - Kinetic temperature upper limit T_k = (m_H * sigma^2) / k_B
-     * - Neutral Hydrogen column density N_HI (cm^-2)
+     * Measures spectral parameters inside [startV, endV] (in km/s).
+     * Column densities N_HI are computed only when isCalibratedK is true.
      */
-    measureLine(x, y, startX, endX, tSpinK = null, tBgK = 2.73) {
-      const minX = Math.min(startX, endX);
-      const maxX = Math.max(startX, endX);
+    measureLine(vAxis, y, startV, endV, tSpinK = null, tBgK = 2.73, isCalibratedK = true, baselineWindows = null) {
+      const minV = Math.min(startV, endV);
+      const maxV = Math.max(startV, endV);
 
       const indices = [];
-      for (let i = 0; i < x.length; i++) {
-        if (x[i] >= minX && x[i] <= maxX) {
+      for (let i = 0; i < vAxis.length; i++) {
+        if (vAxis[i] >= minV && vAxis[i] <= maxV) {
           indices.push(i);
         }
       }
@@ -323,17 +354,15 @@
       if (indices.length < 2) {
         return {
           valid: false,
-          error: "Región seleccionada sin suficientes canales"
+          error: 'Región sin canales suficientes'
         };
       }
 
-      // Sort points strictly ascending by x
-      indices.sort((a, b) => x[a] - x[b]);
-      const selX = indices.map(i => x[i]);
-      const selY = indices.map(i => y[i]);
+      indices.sort((a, b) => vAxis[a] - vAxis[b]);
+      const selX = indices.map((i) => vAxis[i]);
+      const selY = indices.map((i) => y[i]);
       const m = selX.length;
 
-      // Peak
       let peakIdx = 0;
       let peakVal = selY[0];
       for (let i = 1; i < m; i++) {
@@ -344,14 +373,14 @@
       }
       const peakX = selX[peakIdx];
 
-      // Trapezoidal area integral: int T_B dv
+      // Trapezoidal area integral: int I dv
       let area = 0.0;
       for (let i = 0; i < m - 1; i++) {
         const dx = selX[i + 1] - selX[i];
         area += 0.5 * (selY[i] + selY[i + 1]) * dx;
       }
 
-      // Centroid: int(v * T_B dv) / int(T_B dv) for positive values
+      // Intensity-weighted centroid over positive channels
       let mom1 = 0.0;
       let posArea = 0.0;
       for (let i = 0; i < m - 1; i++) {
@@ -365,7 +394,7 @@
       }
       const centroid = posArea > 0 ? mom1 / posArea : peakX;
 
-      // Velocity dispersion sigma_v: sqrt( int((v - <v>)^2 * T_B dv) / int(T_B dv) )
+      // Second central moment -> velocity dispersion sigma_v
       let mom2 = 0.0;
       for (let i = 0; i < m - 1; i++) {
         const dx = selX[i + 1] - selX[i];
@@ -377,12 +406,11 @@
       }
       const sigmaV = posArea > 0 ? Math.sqrt(mom2 / posArea) : 0.0;
 
-      // FWHM calculation: locate half-maximum crossings
+      // FWHM (W50): outermost half-max crossings around peak
       const halfMax = peakVal * 0.5;
       let vLeft = selX[0];
       let vRight = selX[m - 1];
 
-      // Scan left from peak
       for (let i = peakIdx; i > 0; i--) {
         if (selY[i] >= halfMax && selY[i - 1] < halfMax) {
           const frac = (halfMax - selY[i - 1]) / ((selY[i] - selY[i - 1]) || 1e-9);
@@ -390,7 +418,6 @@
           break;
         }
       }
-      // Scan right from peak
       for (let i = peakIdx; i < m - 1; i++) {
         if (selY[i] >= halfMax && selY[i + 1] < halfMax) {
           const frac = (halfMax - selY[i]) / ((selY[i + 1] - selY[i]) || 1e-9);
@@ -400,74 +427,106 @@
       }
       const fwhm = Math.abs(vRight - vLeft);
 
-      // Kinetic Temperature limit: T_k <= (m_H * sigma_v^2) / k_B
-      // sigmaV in km/s -> m/s: (sigmaV * 1e3)^2
-      const sigma_ms = sigmaV * 1000.0;
-      const tKineticMax = (CONSTANTS.MASS_H_KG * sigma_ms * sigma_ms) / CONSTANTS.KB;
-
-      // Column density in optically thin limit: N_HI = 1.8224e18 * integral(T_B dv)
-      const nHiThin = CONSTANTS.N_HI_COEFF * Math.max(0, area);
-
-      // Column density with optical depth correction
-      let nHiThick = null;
-      if (tSpinK && tSpinK > tBgK) {
-        const denom = tSpinK - tBgK;
-        let tauIntegral = 0.0;
-        for (let i = 0; i < m - 1; i++) {
-          const dx = selX[i + 1] - selX[i];
-          const ratio0 = Math.min(0.999, Math.max(0.0, selY[i] / denom));
-          const ratio1 = Math.min(0.999, Math.max(0.0, selY[i + 1] / denom));
-          const tau0 = -Math.log(1.0 - ratio0);
-          const tau1 = -Math.log(1.0 - ratio1);
-          tauIntegral += 0.5 * (tau0 + tau1) * dx;
+      // Estimate RMS outside ROI (preferring baseline windows if provided)
+      const noiseSamples = [];
+      if (baselineWindows && baselineWindows.length > 0) {
+        for (let i = 0; i < vAxis.length; i++) {
+          const xv = vAxis[i];
+          for (let w = 0; w < baselineWindows.length; w++) {
+            const w0 = Math.min(baselineWindows[w][0], baselineWindows[w][1]);
+            const w1 = Math.max(baselineWindows[w][0], baselineWindows[w][1]);
+            if (xv >= w0 && xv <= w1) {
+              noiseSamples.push(y[i]);
+              break;
+            }
+          }
         }
-        nHiThick = CONSTANTS.N_HI_COEFF * tSpinK * tauIntegral;
+      }
+      if (noiseSamples.length < 5) {
+        for (let i = 0; i < vAxis.length; i++) {
+          if (vAxis[i] < minV || vAxis[i] > maxV) noiseSamples.push(y[i]);
+        }
+      }
+
+      let rmsNoise = null;
+      let snr = null;
+      if (noiseSamples.length >= 3) {
+        const mean = noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length;
+        const variance = noiseSamples.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (noiseSamples.length - 1);
+        rmsNoise = Math.sqrt(variance);
+        if (rmsNoise > 1e-12) {
+          snr = peakVal / rmsNoise;
+        }
+      }
+
+      // Kinetic temperature upper limit: T_k <= (m_H * sigma_v^2) / k_B
+      const sigmaMs = sigmaV * 1000.0;
+      const tKineticMax = (CONSTANTS.MASS_H_KG * sigmaMs * sigmaMs) / CONSTANTS.KB;
+
+      // Column densities require calibrated brightness temperature T_B [K]
+      let nHiThin = null;
+      let nHiThick = null;
+      let opticalDepthSaturated = false;
+
+      if (isCalibratedK) {
+        nHiThin = CONSTANTS.N_HI_COEFF * Math.max(0.0, area);
+        if (Number.isFinite(tSpinK) && tSpinK > tBgK) {
+          const denom = tSpinK - tBgK;
+          let tauIntegral = 0.0;
+          for (let i = 0; i < m - 1; i++) {
+            const dx = selX[i + 1] - selX[i];
+            if (selY[i] >= denom || selY[i + 1] >= denom) {
+              opticalDepthSaturated = true;
+            }
+            const ratio0 = Math.min(0.995, Math.max(0.0, selY[i] / denom));
+            const ratio1 = Math.min(0.995, Math.max(0.0, selY[i + 1] / denom));
+            const tau0 = -Math.log(1.0 - ratio0);
+            const tau1 = -Math.log(1.0 - ratio1);
+            tauIntegral += 0.5 * (tau0 + tau1) * dx;
+          }
+          nHiThick = CONSTANTS.N_HI_COEFF * tSpinK * tauIntegral;
+        }
       }
 
       return {
         valid: true,
+        nChannels: m,
         peakIntensity: peakVal,
         peakVelocity: peakX,
         centroidVelocity: centroid,
-        area: area,
-        fwhm: fwhm,
-        vLeft: vLeft,
-        vRight: vRight,
-        sigmaV: sigmaV,
-        tKineticMax: tKineticMax,
-        nHiThin: nHiThin,
-        nHiThick: nHiThick,
-        tSpinK: tSpinK
+        area,
+        fwhm,
+        vLeft,
+        vRight,
+        sigmaV,
+        rmsNoise,
+        snr,
+        tKineticMax,
+        isCalibratedK,
+        nHiThin,
+        nHiThick,
+        tSpinK,
+        opticalDepthSaturated
       };
     }
 
     /**
-     * Tangent Point Method for Galactic Rotation:
-     * Evaluates Galactocentric distance R_min and circular orbital velocity Theta(R).
-     * @param {number} l_deg Galactic Longitude in degrees
-     * @param {number} vLsrMax Observed terminal / maximum velocity in km/s
-     * @param {number} r0 Galactocentric solar distance (kpc)
-     * @param {number} theta0 Solar circular velocity (km/s)
+     * Tangent Point Method for inner Milky Way rotation (Quadrant I: 0 < l < 90 deg).
      */
-    calculateTangentPoint(l_deg, vLsrMax, r0 = CONSTANTS.R0_KPC, theta0 = CONSTANTS.THETA0_KMS) {
-      const lRad = (l_deg * Math.PI) / 180.0;
+    calculateTangentPoint(lDeg, vLsrMax, r0 = CONSTANTS.R0_KPC, theta0 = CONSTANTS.THETA0_KMS) {
+      const inQuadrantI = Number.isFinite(lDeg) && lDeg > 0 && lDeg < 90;
+      const lRad = (lDeg * Math.PI) / 180.0;
       const sinL = Math.sin(lRad);
 
-      // Galactocentric distance at tangent point: R_min = R_0 * |sin(l)|
       const rTan = r0 * Math.abs(sinL);
-
-      // Tangent point circular velocity: Theta(R_min) = v_max + Theta_0 * sin(l)
       const thetaOrbital = vLsrMax + theta0 * sinL;
-
-      // Keplerian drop-off reference from R0: Theta_kep(R) = Theta_0 * sqrt(R0 / R)
       const thetaKepler = theta0 * Math.sqrt(r0 / Math.max(rTan, 0.1));
-
-      // Flat halo model reference
       const thetaFlat = theta0;
 
       return {
-        lDeg: l_deg,
-        vLsrMax: vLsrMax,
+        valid: inQuadrantI,
+        lDeg,
+        vLsrMax,
         rTanKpc: rTan,
         thetaOrbitalKms: thetaOrbital,
         thetaKeplerKms: thetaKepler,
@@ -478,38 +537,43 @@
     }
 
     /**
-     * Multi-component Gaussian Decomposition / Deconvolution:
-     * Fits up to nComponents Gaussians: T(v) = sum_i A_i * exp(- (v - v0_i)^2 / (2 * sigma_i^2))
-     * Uses iterative peak-stripping and non-linear Levenberg-Marquardt refinement.
+     * Multi-component Gaussian decomposition:
+     * T(v) = sum_i A_i exp(-(v - v0_i)^2 / (2 sigma_i^2))
      */
     fitGaussians(x, y, nComponents = 3) {
       const n = x.length;
+      if (n < 5) {
+        return { components: [], totalModel: [], componentCurves: [], reducedChi2: NaN };
+      }
+
       const residual = [...y];
+      const globalMax = Math.max(...y);
+      const minAmpThreshold = Math.max(1e-6, globalMax * 0.03);
+      const xSpan = Math.abs(x[n - 1] - x[0]) || 1.0;
+      const dxAvg = xSpan / (n - 1);
       const components = [];
 
-      // Step 1: Detect initial peak guesses via successive subtraction
       for (let c = 0; c < nComponents; c++) {
         let maxIdx = 0;
-        let maxVal = -1e9;
+        let maxVal = -Infinity;
         for (let i = 0; i < n; i++) {
           if (residual[i] > maxVal) {
             maxVal = residual[i];
             maxIdx = i;
           }
         }
-        if (maxVal <= 0.5) break;
+        if (maxVal <= minAmpThreshold) break;
 
         const v0 = x[maxIdx];
         const amp = maxVal;
-
-        // Estimate sigma from local width at half max
         const half = amp * 0.5;
         let leftIdx = maxIdx;
         let rightIdx = maxIdx;
         while (leftIdx > 0 && residual[leftIdx] > half) leftIdx--;
         while (rightIdx < n - 1 && residual[rightIdx] > half) rightIdx++;
-        const fwhmEst = Math.max(3.0, Math.abs(x[rightIdx] - x[leftIdx]));
-        const sigmaEst = Math.max(1.5, fwhmEst / 2.35482);
+
+        const fwhmEst = Math.max(dxAvg * 2.5, Math.abs(x[rightIdx] - x[leftIdx]));
+        const sigmaEst = Math.max(dxAvg * 1.2, fwhmEst / 2.35482);
 
         components.push({
           amplitude: amp,
@@ -518,19 +582,15 @@
           fwhm: sigmaEst * 2.35482
         });
 
-        // Strip peak from residual for next iteration
         for (let i = 0; i < n; i++) {
-          const g = amp * Math.exp(-0.5 * Math.pow((x[i] - v0) / sigmaEst, 2));
-          residual[i] -= g;
+          residual[i] -= amp * Math.exp(-0.5 * Math.pow((x[i] - v0) / sigmaEst, 2));
         }
       }
 
-      // Step 2: Refine parameters using Levenberg-Marquardt / gradient descent
-      const refined = this._refineGaussians(x, y, components);
+      const refined = this._refineGaussians(x, y, components, dxAvg, globalMax);
 
-      // Compute total model curve and individual curves
       const model = new Float64Array(n);
-      const curves = refined.map(comp => {
+      const curves = refined.map((comp) => {
         const cCurve = new Float64Array(n);
         for (let i = 0; i < n; i++) {
           const val = comp.amplitude * Math.exp(-0.5 * Math.pow((x[i] - comp.centroid) / comp.sigma, 2));
@@ -540,44 +600,65 @@
         return Array.from(cCurve);
       });
 
-      // Compute Chi-square of fit
       let sse = 0.0;
       for (let i = 0; i < n; i++) {
         sse += Math.pow(y[i] - model[i], 2);
       }
-      const reducedChi2 = sse / Math.max(1, n - 3 * refined.length);
+      const dof = Math.max(1, n - 3 * refined.length);
+      const reducedChi2 = sse / dof;
+
+      refined.forEach((comp) => {
+        const sigMs = comp.sigma * 1000.0;
+        comp.tKineticMax = (CONSTANTS.MASS_H_KG * sigMs * sigMs) / CONSTANTS.KB;
+      });
 
       return {
         components: refined,
         totalModel: Array.from(model),
         componentCurves: curves,
-        reducedChi2: reducedChi2
+        reducedChi2
       };
     }
 
-    _refineGaussians(x, y, initialComps, iterations = 25) {
-      const comps = initialComps.map(c => ({ ...c }));
+    _refineGaussians(x, y, initialComps, dxAvg, yScale, iterations = 35) {
+      const comps = initialComps.map((c) => ({ ...c }));
       const n = x.length;
       const k = comps.length;
       if (k === 0) return comps;
 
-      let lr = 0.01;
+      const scaleY = Math.max(1e-9, yScale);
+      const computeSSE = (cand) => {
+        let sse = 0.0;
+        for (let i = 0; i < n; i++) {
+          let m = 0.0;
+          for (let j = 0; j < k; j++) {
+            const u = (x[i] - cand[j].centroid) / cand[j].sigma;
+            m += cand[j].amplitude * Math.exp(-0.5 * u * u);
+          }
+          const d = m - y[i];
+          sse += d * d;
+        }
+        return sse;
+      };
+
+      let currentSSE = computeSSE(comps);
+      let lr = 0.15;
 
       for (let iter = 0; iter < iterations; iter++) {
-        // Compute gradients for each component: dA, dv0, dSigma
+        const next = comps.map((c) => ({ ...c }));
+
         for (let c = 0; c < k; c++) {
           let gradA = 0.0;
           let gradV0 = 0.0;
           let gradSig = 0.0;
 
           for (let i = 0; i < n; i++) {
-            // Compute total model at x[i]
             let modelVal = 0.0;
             for (let j = 0; j < k; j++) {
-              modelVal += comps[j].amplitude * Math.exp(-0.5 * Math.pow((x[i] - comps[j].centroid) / comps[j].sigma, 2));
+              const uj = (x[i] - comps[j].centroid) / comps[j].sigma;
+              modelVal += comps[j].amplitude * Math.exp(-0.5 * uj * uj);
             }
             const diff = modelVal - y[i];
-
             const comp = comps[c];
             const u = (x[i] - comp.centroid) / comp.sigma;
             const expPart = Math.exp(-0.5 * u * u);
@@ -587,144 +668,25 @@
             gradSig += diff * (comp.amplitude * expPart * (u * u / comp.sigma));
           }
 
-          comps[c].amplitude = Math.max(0.01, comps[c].amplitude - (lr * gradA) / n);
-          comps[c].centroid = comps[c].centroid - (lr * 2.0 * gradV0) / n;
-          comps[c].sigma = Math.max(1.0, comps[c].sigma - (lr * gradSig) / n);
-          comps[c].fwhm = comps[c].sigma * 2.35482;
+          next[c].amplitude = Math.max(scaleY * 0.005, comps[c].amplitude - (lr * gradA) / n);
+          next[c].centroid = comps[c].centroid - (lr * (comps[c].sigma / scaleY) * gradV0) / n;
+          next[c].sigma = Math.max(dxAvg * 1.1, comps[c].sigma - (lr * (comps[c].sigma / scaleY) * gradSig) / n);
+          next[c].fwhm = next[c].sigma * 2.35482;
+        }
+
+        const candSSE = computeSSE(next);
+        if (candSSE < currentSSE) {
+          for (let c = 0; c < k; c++) comps[c] = next[c];
+          currentSSE = candSSE;
+          lr = Math.min(0.4, lr * 1.05);
+        } else {
+          lr *= 0.5;
+          if (lr < 1e-4) break;
         }
       }
 
-      // Sort components by centroid velocity
       comps.sort((a, b) => a.centroid - b.centroid);
       return comps;
-    }
-
-    /**
-     * Web Audio API 21cm Sonifier:
-     * Translates the 21cm Doppler spectral profile into an audible soundscape.
-     * Maps Doppler velocities [-300 km/s, +300 km/s] to audible audio frequencies [150 Hz, 1200 Hz].
-     * Intensity T_B modulates audio gain.
-     */
-    initAudio() {
-      if (!this.audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        this.audioCtx = new AudioContext();
-      }
-      if (this.audioCtx.state === 'suspended') {
-        this.audioCtx.resume();
-      }
-    }
-
-    stopAudio() {
-      this.isPlayingAudio = false;
-      this.audioNodes.forEach(node => {
-        try {
-          if (node.stop) node.stop();
-          if (node.disconnect) node.disconnect();
-        } catch (e) {
-          // ignore
-        }
-      });
-      this.audioNodes = [];
-    }
-
-    /**
-     * Synthesizes and plays the spectral profile as a sweeping frequency scan.
-     * @param {number[]} vList Velocities in km/s
-     * @param {number[]} tbList Brightness temperatures in K
-     * @param {number} durationSec Sweep duration in seconds (default 8s)
-     * @param {function} onProgress Callback receiving current progress (0.0 to 1.0) and current velocity
-     * @param {function} onComplete Callback called when audio playback finishes
-     */
-    playSpectrumSweep(vList, tbList, durationSec = 8.0, onProgress = null, onComplete = null) {
-      this.initAudio();
-      this.stopAudio();
-      this.isPlayingAudio = true;
-
-      const n = vList.length;
-      if (n < 2) return;
-
-      const ctx = this.audioCtx;
-      const osc = ctx.createOscillator();
-      const gainNode = ctx.createGain();
-      const panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-
-      osc.type = 'sine';
-
-      // Velocity bounds
-      const vMin = Math.min(...vList);
-      const vMax = Math.max(...vList);
-      const tbMax = Math.max(1.0, Math.max(...tbList));
-
-      // Audio mapping: -250 km/s -> 180 Hz, +250 km/s -> 980 Hz
-      const vToAudioFreq = (v) => {
-        const norm = (v - (-250.0)) / 500.0;
-        const clamped = Math.max(0.0, Math.min(1.0, norm));
-        return 180.0 + clamped * 800.0;
-      };
-
-      const now = ctx.currentTime + 0.05;
-      gainNode.gain.setValueAtTime(0.0001, now);
-
-      // Schedule parameter automation curves across durationSec
-      const numSteps = Math.min(n, 200);
-      for (let s = 0; s < numSteps; s++) {
-        const frac = s / (numSteps - 1);
-        const t = now + frac * durationSec;
-        const idx = Math.floor(frac * (n - 1));
-        const v = vList[idx];
-        const tb = Math.max(0.0, tbList[idx]);
-
-        const audioFreq = vToAudioFreq(v);
-        const gainVal = Math.max(0.0001, Math.min(0.35, (tb / tbMax) * 0.35));
-
-        osc.frequency.linearRampToValueAtTime(audioFreq, t);
-        gainNode.gain.linearRampToValueAtTime(gainVal, t);
-
-        if (panNode) {
-          // Pan from left to right as we sweep
-          panNode.pan.linearRampToValueAtTime(2.0 * frac - 1.0, t);
-        }
-      }
-
-      // Smooth fadeout at end
-      gainNode.gain.linearRampToValueAtTime(0.0001, now + durationSec);
-
-      // Connect nodes
-      if (panNode) {
-        osc.connect(gainNode);
-        gainNode.connect(panNode);
-        panNode.connect(ctx.destination);
-        this.audioNodes.push(panNode);
-      } else {
-        osc.connect(gainNode);
-        gainNode.connect(ctx.destination);
-      }
-      this.audioNodes.push(osc, gainNode);
-
-      osc.start(now);
-      osc.stop(now + durationSec + 0.1);
-
-      // Animation / progress loop
-      const startTime = performance.now();
-      const animLoop = () => {
-        if (!this.isPlayingAudio) return;
-        const elapsed = (performance.now() - startTime) / 1000.0;
-        const progress = Math.min(1.0, elapsed / durationSec);
-        const curIdx = Math.floor(progress * (n - 1));
-
-        if (onProgress) {
-          onProgress(progress, vList[curIdx], tbList[curIdx]);
-        }
-
-        if (progress < 1.0) {
-          requestAnimationFrame(animLoop);
-        } else {
-          this.isPlayingAudio = false;
-          if (onComplete) onComplete();
-        }
-      };
-      requestAnimationFrame(animLoop);
     }
   }
 

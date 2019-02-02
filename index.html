@@ -3,491 +3,455 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>H-Line Workbench v2.0.0 - Banco de Trabajo de la Línea H I de 21 cm</title>
-  
-  <!-- Favicon SVG -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23080d1a' stroke='%2338bdf8' stroke-width='4'/><path d='M20 70 Q 35 70, 45 40 T 55 20 T 65 50 T 80 70' fill='none' stroke='%2338bdf8' stroke-width='6'/><circle cx='55' cy='20' r='5' fill='%2310b981'/></svg>">
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- KaTeX Math Rendering -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-
-  <!-- App Stylesheet -->
+  <meta name="color-scheme" content="light dark">
+  <title>h-line-workbench — Espectroscopía de la línea H I de 21 cm</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' fill='%23ffffff' stroke='%23000000' stroke-width='4'/%3E%3Cpolyline points='8,48 20,48 26,34 32,14 38,38 44,28 50,48 56,48' fill='none' stroke='%23000000' stroke-width='4' stroke-linejoin='miter'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var stored = 'system';
+      try {
+        var val = localStorage.getItem('hline-theme');
+        if (val === 'system' || val === 'dark' || val === 'light') stored = val;
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var resolved = stored === 'system' ? (prefersDark ? 'dark' : 'light') : stored;
+      document.documentElement.dataset.themeMode = stored;
+      document.documentElement.dataset.resolvedTheme = resolved;
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- App Header -->
-  <header class="app-header">
-    <div class="brand-wrapper">
-      <div class="brand-logo">
-        <i class="fas fa-satellite-dish"></i>
-      </div>
-      <div>
-        <div class="brand-title">H-Line Workbench</div>
-        <div class="brand-subtitle">Banco Científico Interactivo para Espectros de Hidrógeno Neutro (21 cm / 1420.405 MHz)</div>
-      </div>
+  <div id="dropOverlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-box">
+      Soltá un archivo <code>.csv</code>, <code>.tsv</code>, <code>.txt</code> o <code>.json</code> para abrir el espectro.
     </div>
-    <div class="header-badges">
-      <span class="badge"><i class="fas fa-atom"></i> ν₀ = 1420.40575 MHz</span>
-      <span class="badge"><i class="fas fa-wave-square"></i> λ₀ = 21.106 cm</span>
-      <span class="badge"><i class="fas fa-code-branch"></i> v2.0.0</span>
-      <a href="https://github.com/lorenhey/h-line-workbench" target="_blank" class="btn btn-primary" style="flex: none; padding: 0.35rem 0.8rem; font-size: 0.8rem;">
-        <i class="fab fa-github"></i> Repositorio
-      </a>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title-block">
+        <h1>h-line-workbench</h1>
+        <p class="header-subtitle">
+          Línea H I de 21 cm · <span class="mono">ν₀ = 1420.405751768 MHz</span> · <span class="mono">λ₀ = 21.106114 cm</span>
+        </p>
+      </div>
+      <div class="header-right">
+        <nav class="site-nav" aria-label="Secciones">
+          <a href="#espectro">Espectro</a>
+          <a href="#rotacion">Rotación</a>
+          <a href="#referencia">Referencia</a>
+          <a href="https://github.com/lorenhey/h-line-workbench" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="theme-control" role="group" aria-label="Tema de color">
+          <span class="theme-label">Tema:</span>
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Navigation Tabs -->
-  <nav class="tabs-nav">
-    <button class="tab-btn active" data-tab="spectrum">
-      <i class="fas fa-chart-area"></i> Análisis Espectral
-    </button>
-    <button class="tab-btn" data-tab="rotation">
-      <i class="fas fa-galaxy"></i> Cinemática y Rotación Galáctica
-    </button>
-    <button class="tab-btn" data-tab="gaussian">
-      <i class="fas fa-layer-group"></i> Deconvolución Gaussiana
-    </button>
-    <button class="tab-btn" data-tab="sonification">
-      <i class="fas fa-headphones"></i> Sonificación Web Audio
-    </button>
-    <button class="tab-btn" data-tab="terminal">
-      <i class="fas fa-terminal"></i> Terminal CLI y Documentación
-    </button>
-  </nav>
+  <main class="page-main">
 
-  <!-- Main Content Area -->
-  <main class="app-main">
+    <!-- SECCIÓN 1: BANCO DE TRABAJO ESPECTRAL -->
+    <section id="espectro" class="workbench-section" aria-label="Análisis espectral">
 
-    <!-- Active Spectrum Metadata Banner -->
-    <section class="meta-card">
-      <div class="meta-info">
-        <h3 id="metaTitle">Milky Way: Perseus & Outer Arms (l = 120°, b = 0°)</h3>
-        <p id="metaDesc">Espectro paradigmático que evidencia la estructura espiral de la Vía Láctea en el Segundo Cuadrante.</p>
+      <!-- Barra de instrumento -->
+      <div class="toolbar">
+        <div class="tb-group tb-source">
+          <label for="catalogSelect">Perfil</label>
+          <select id="catalogSelect"></select>
+          <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.json" hidden>
+          <button type="button" id="openFileBtn">Abrir archivo…</button>
+        </div>
+
+        <div class="tb-group">
+          <span class="tb-label">Eje</span>
+          <div class="seg-group" role="group" aria-label="Unidad del eje espectral">
+            <button type="button" id="unitKmsBtn" class="seg-btn active" aria-pressed="true">km/s</button>
+            <button type="button" id="unitMhzBtn" class="seg-btn" aria-pressed="false">MHz</button>
+          </div>
+        </div>
+
+        <div class="tb-group">
+          <label for="dopplerSelect">Doppler</label>
+          <select id="dopplerSelect">
+            <option value="radio" selected>Radio</option>
+            <option value="optical">Óptica</option>
+            <option value="relativistic">Relativista</option>
+          </select>
+        </div>
+
+        <div class="tb-group">
+          <label class="inline-check">
+            <input type="checkbox" id="lsrCheck" checked>
+            LSR
+          </label>
+          <span id="lsrInlineStatus" class="mono-note"></span>
+        </div>
+
+        <div class="tb-group tb-export">
+          <span class="tb-label">Exportar</span>
+          <button type="button" id="exportCsvBtn">CSV</button>
+          <button type="button" id="exportJsonBtn">JSON</button>
+          <button type="button" id="exportPngBtn">PNG</button>
+        </div>
       </div>
-      <div class="meta-stats">
-        <div class="stat-item">
-          <span class="stat-title">COORDENADAS GALÁCTICAS</span>
-          <span class="stat-value" id="metaCoords">l = 120.0°, b = 0.0°</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-title">PROYECCIÓN SOLAR LSR</span>
-          <span class="stat-value" id="metaLsr">Δv_LSR = +2.45 km/s</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-title">TRANSICIÓN HIPERFINA</span>
-          <span class="stat-value">F=1 → F=0</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- Tab 1: Spectrum Analysis -->
-    <section class="tab-pane active" id="tab-spectrum">
-      <div class="workbench-grid">
-        
-        <!-- Sidebar Controls -->
-        <aside class="sidebar-controls">
-          
-          <!-- Catalog Selector -->
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-database"></i> Catálogo de Observaciones</h4>
-            <div class="control-group">
-              <label class="control-label">Espectro de Referencia</label>
-              <select id="catalogSelect" class="form-select"></select>
-            </div>
-            <div class="drop-zone" id="dropZone">
-              <i class="fas fa-file-upload fa-2x" style="margin-bottom: 0.5rem;"></i>
-              <p style="font-size: 0.8rem;">Arrastrá tu archivo CSV/TXT/JSON aquí</p>
-              <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.json" style="display: none;">
-              <button class="btn" style="margin-top: 0.5rem;" onclick="document.getElementById('fileInput').click()">
-                <i class="fas fa-folder-open"></i> Explorar Archivo
-              </button>
+      <p id="statusNotice" class="status-notice" hidden role="status"></p>
+
+      <div class="workbench-layout">
+        <!-- Columna principal: espectro y tabla de mediciones -->
+        <div class="spectrum-column">
+          <div class="plot-frame">
+            <canvas id="spectrumCanvas" width="900" height="440" aria-label="Gráfico del espectro H I de 21 cm"></canvas>
+            <div class="plot-status">
+              <span id="cursorReadout" class="mono">Cursor: mové el puntero sobre el espectro</span>
+              <span class="plot-hint">Arrastrá en el gráfico para fijar ROI · Soltá un archivo en la ventana para cargarlo</span>
             </div>
           </div>
 
-          <!-- Unit & Doppler Options -->
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-sliders-h"></i> Eje y Marco de Referencia</h4>
-            <div class="control-group">
-              <label class="control-label">Unidad del Eje Espectral</label>
-              <div class="btn-group">
-                <button class="btn active" id="unitKmsBtn">Velocidad [km/s]</button>
-                <button class="btn" id="unitMhzBtn">Frecuencia [MHz]</button>
-              </div>
+          <fieldset class="lab-box">
+            <legend>Mediciones en región de interés (ROI)</legend>
+            <div class="roi-controls">
+              <label for="roiStartInput">ROI [km/s]:</label>
+              <input type="number" id="roiStartInput" class="num-input" step="1" value="-100">
+              <span>a</span>
+              <input type="number" id="roiEndInput" class="num-input" step="1" value="50">
+              <label for="tSpinInput" class="roi-tspin-label"><var>T</var><sub>spin</sub> [K]:</label>
+              <input type="number" id="tSpinInput" class="num-input" step="5" min="3" value="125">
+              <button type="button" id="measureRoiBtn" class="btn-solid">Medir</button>
             </div>
-            <div class="control-group">
-              <label class="control-label">Convención Doppler</label>
-              <select id="dopplerSelect" class="form-select">
-                <option value="radio" selected>Radio: v = c(ν₀ - ν)/ν₀</option>
-                <option value="optical">Óptica: v = c(ν₀ - ν)/ν</option>
-                <option value="relativistic">Relativista (Einstein)</option>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <th scope="row">Pico de emisión</th>
+                    <td class="num" id="resPeakTb">—</td>
+                    <th scope="row">Posición del pico</th>
+                    <td class="num" id="resPeakV">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Centroide ⟨<var>v</var>⟩</th>
+                    <td class="num" id="resCentroid">—</td>
+                    <th scope="row">Ancho <var>W</var><sub>50</sub> (FWHM)</th>
+                    <td class="num" id="resFwhm">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Dispersión <var>σ</var><sub>v</sub></th>
+                    <td class="num" id="resSigmaV">—</td>
+                    <th scope="row">Cota temp. cinética <var>T</var><sub>k</sub></th>
+                    <td class="num" id="resTKinetic">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ruido RMS (fuera ROI)</th>
+                    <td class="num" id="resRms">—</td>
+                    <th scope="row">Relación señal / ruido</th>
+                    <td class="num" id="resSnr">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Área integrada</th>
+                    <td class="num" id="resArea">—</td>
+                    <th scope="row">Canales en ROI</th>
+                    <td class="num" id="resChannels">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><var>N</var><sub>HI</sub> (ópt. delgada)</th>
+                    <td class="num" id="resNHiThin">—</td>
+                    <th scope="row"><var>N</var><sub>HI</sub> (corregida por <var>τ</var>)</th>
+                    <td class="num" id="resNHiThick">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p id="roiFootnote" class="note-text"></p>
+          </fieldset>
+        </div>
+
+        <!-- Columna lateral derecha: metadatos y operaciones -->
+        <aside class="inspector-column" aria-label="Metadatos y operaciones">
+          <fieldset class="lab-box">
+            <legend>Observación activa</legend>
+            <dl class="meta-list">
+              <dt>Perfil</dt>
+              <dd id="metaTitle">—</dd>
+              <dt>Origen</dt>
+              <dd id="metaSource">—</dd>
+              <dt>Coordenadas</dt>
+              <dd id="metaCoords" class="mono">—</dd>
+              <dt>Marco / LSR</dt>
+              <dd id="metaLsr" class="mono">—</dd>
+              <dt>Escala vertical</dt>
+              <dd id="metaIntensityUnit" class="mono">—</dd>
+              <dt>Resolución</dt>
+              <dd id="metaResolution" class="mono">—</dd>
+            </dl>
+            <p id="metaDesc" class="meta-desc"></p>
+          </fieldset>
+
+          <fieldset class="lab-box">
+            <legend>Línea base (no destructiva)</legend>
+            <div class="field-row">
+              <label for="baselineOrderSelect">Polinomio</label>
+              <select id="baselineOrderSelect">
+                <option value="0">Orden 0 (constante)</option>
+                <option value="1" selected>Orden 1 (lineal)</option>
+                <option value="2">Orden 2 (cuadrático)</option>
+                <option value="3">Orden 3 (cúbico)</option>
               </select>
             </div>
-            <div class="control-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem;">
-              <input type="checkbox" id="lsrCheck" checked style="accent-color: var(--accent-cyan); cursor: pointer;">
-              <label for="lsrCheck" style="font-size: 0.85rem; color: var(--text-main); cursor: pointer;">
-                Corregir por Movimiento Solar (LSR)
+            <div class="check-stack">
+              <label class="inline-check">
+                <input type="checkbox" id="baselineRobustCheck" checked>
+                Ajuste robusto (sigma-clipping 3σ)
+              </label>
+              <label class="inline-check">
+                <input type="checkbox" id="showBaselineCheck" checked>
+                Mostrar ventanas libres y curva base
               </label>
             </div>
-          </div>
-
-          <!-- Baseline Correction -->
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-bezier-curve"></i> Sustracción de Línea Base</h4>
-            <div class="control-group">
-              <div class="control-label">
-                <span>Orden Polinomial:</span>
-                <span id="baselineOrderVal" class="metric-val" style="font-size: 0.9rem;">1</span>
-              </div>
-              <input type="range" id="baselineOrderSlider" class="range-slider" min="0" max="3" value="1">
+            <div class="btn-row">
+              <button type="button" id="toggleBaselineSubBtn" class="btn-solid">Sustraer línea base</button>
+              <button type="button" id="resetBaselineBtn">Restablecer</button>
             </div>
-            <div class="btn-group" style="margin-bottom: 0.5rem;">
-              <button class="btn btn-primary" id="fitBaselineBtn">
-                <i class="fas fa-magic"></i> Reajustar Línea Base
-              </button>
-            </div>
-            <button class="btn" id="toggleBaselineSubBtn">
-              <i class="fas fa-chart-line"></i> Ver Línea Base Sustraída
-            </button>
-          </div>
+            <p id="baselineInfo" class="note-text mono"></p>
+          </fieldset>
 
-          <!-- Spectral Smoothing -->
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-filter"></i> Suavizado Espectral</h4>
-            <div class="control-group">
-              <label class="control-label">Método de Filtrado</label>
-              <select id="smoothMethodSelect" class="form-select">
-                <option value="boxcar" selected>Boxcar (Media Móvil)</option>
-                <option value="gaussian">Gaussiano (Kernel σ)</option>
+          <fieldset class="lab-box">
+            <legend>Suavizado espectral (no destructivo)</legend>
+            <div class="field-row">
+              <label for="smoothMethodSelect">Filtro</label>
+              <select id="smoothMethodSelect">
+                <option value="none" selected>Sin suavizado (nativo)</option>
+                <option value="boxcar">Boxcar (media móvil)</option>
+                <option value="gaussian">Gaussiano</option>
+                <option value="hanning">Hanning (3 canales)</option>
               </select>
             </div>
-            <div class="control-group">
-              <div class="control-label">
-                <span>Ancho de Ventana:</span>
-                <span id="smoothWindowVal" class="metric-val" style="font-size: 0.9rem;">5</span> canales
-              </div>
-              <input type="range" id="smoothWindowSlider" class="range-slider" min="1" max="15" step="2" value="5">
+            <div class="field-row">
+              <label for="smoothWindowInput">Ancho [canales]</label>
+              <input type="number" id="smoothWindowInput" class="num-input" min="3" max="25" step="2" value="5" disabled>
             </div>
-            <button class="btn" id="applySmoothBtn">
-              <i class="fas fa-check"></i> Aplicar Suavizado
-            </button>
-          </div>
+            <p id="smoothInfo" class="note-text mono"></p>
+          </fieldset>
 
-          <!-- Data Export -->
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-download"></i> Exportar Datos</h4>
-            <div class="btn-group">
-              <button class="btn" id="exportCsvBtn"><i class="fas fa-file-csv"></i> CSV</button>
-              <button class="btn" id="exportJsonBtn"><i class="fas fa-file-code"></i> JSON</button>
+          <fieldset class="lab-box">
+            <legend>Deconvolución gaussiana</legend>
+            <div class="field-row">
+              <label for="nGaussSelect">Componentes</label>
+              <select id="nGaussSelect">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+              </select>
             </div>
-          </div>
-
+            <div class="btn-row">
+              <button type="button" id="fitGaussBtn" class="btn-solid">Ajustar</button>
+              <button type="button" id="clearGaussBtn">Limpiar</button>
+            </div>
+            <p id="gaussSummary" class="note-text mono">Sin ajuste activo.</p>
+            <div class="table-scroll" id="gaussTableWrap" hidden>
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col"><var>A</var></th>
+                    <th scope="col"><var>v</var><sub>0</sub> [km/s]</th>
+                    <th scope="col">FWHM</th>
+                    <th scope="col"><var>σ</var></th>
+                  </tr>
+                </thead>
+                <tbody id="gaussTableBody"></tbody>
+              </table>
+            </div>
+          </fieldset>
         </aside>
-
-        <!-- Main Plotter & Measurements View -->
-        <div class="main-plot-area">
-          
-          <!-- Spectrum Canvas -->
-          <div class="canvas-container">
-            <canvas id="spectrumCanvas" width="1000" height="480"></canvas>
-          </div>
-
-          <!-- Region of Interest (ROI) & Measurements Panel -->
-          <div class="panel-card" style="margin-top: 1.25rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-              <h4 class="panel-title" style="margin: 0;"><i class="fas fa-ruler-combined"></i> Parámetros de Integración e Hidrógeno Neutro (ROI)</h4>
-              <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <span style="font-size: 0.8rem; color: var(--text-muted);">Rango [km/s]:</span>
-                <input type="number" id="roiStartInput" class="form-input" style="width: 80px;" value="-100">
-                <span style="color: var(--text-muted);">-</span>
-                <input type="number" id="roiEndInput" class="form-input" style="width: 80px;" value="50">
-                <button class="btn btn-primary" id="measureRoiBtn" style="flex: none; padding: 0.45rem 0.8rem;">
-                  <i class="fas fa-sync-alt"></i> Medir
-                </button>
-              </div>
-            </div>
-
-            <!-- Optical Depth Spin Temperature Input -->
-            <div style="display: flex; align-items: center; gap: 1rem; background: rgba(8, 13, 26, 0.6); padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 1rem;">
-              <span style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 500;">
-                <i class="fas fa-thermometer-half"></i> Corrección de Profundidad Óptica τ(v):
-              </span>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Temperatura de Spin \(T_{\mathrm{spin}}\):</span>
-              <input type="number" id="tSpinInput" class="form-input" style="width: 90px;" placeholder="125 K" value="125">
-              <button class="btn btn-emerald" id="calcColumnDensityBtn" style="flex: none; padding: 0.35rem 0.8rem; font-size: 0.8rem;">
-                Calcular \(N_{\mathrm{HI}}\) con τ
-              </button>
-            </div>
-
-            <!-- Scientific Metrics Grid -->
-            <div class="metrics-grid">
-              <div class="metric-box">
-                <div class="metric-label">Pico de Emisión \(T_{B, \mathrm{max}}\)</div>
-                <div class="metric-val" id="resPeakTb">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Velocidad del Pico \(v_{\mathrm{peak}}\)</div>
-                <div class="metric-val" id="resPeakV">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Centroide de Línea \(\langle v \rangle\)</div>
-                <div class="metric-val" id="resCentroid">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Ancho de Línea \(W_{50}\) (FWHM)</div>
-                <div class="metric-val" id="resFwhm">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Dispersión de Velocidad \(\sigma_v\)</div>
-                <div class="metric-val" id="resSigmaV">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Límite Temp. Cinética \(T_k\)</div>
-                <div class="metric-val amber" id="resTKinetic">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Área Integrada \(\int T_B\,dv\)</div>
-                <div class="metric-val" id="resArea">--</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-label">Densidad de Columna \(N_{\mathrm{HI}}\) (delgada)</div>
-                <div class="metric-val emerald" id="resNHiThin">--</div>
-              </div>
-              <div class="metric-box" style="grid-column: span 2;">
-                <div class="metric-label">Densidad de Columna \(N_{\mathrm{HI}}\) (corregida por τ)</div>
-                <div class="metric-val emerald" id="resNHiThick">--</div>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
       </div>
     </section>
 
-    <!-- Tab 2: Galactic Dynamics & Rotation Curve -->
-    <section class="tab-pane" id="tab-rotation">
-      <div class="workbench-grid">
-        
-        <aside class="sidebar-controls">
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-compass"></i> Método del Punto Tangente</h4>
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
-              En el primer cuadrante (\(0^\circ < l < 90^\circ\)), el punto de mayor velocidad terminal \(v_{\mathrm{max}}\) corresponde al punto donde la línea de visión es tangente al círculo galáctico concéntrico \(R_{\mathrm{tan}} = R_0 \sin(l)\).
-            </p>
-            <div class="control-group">
-              <label class="control-label">Longitud Galáctica \(l\) [grados]</label>
-              <input type="number" id="rotLInput" class="form-input" value="30.0" step="1.0" min="5" max="85">
-            </div>
-            <div class="control-group">
-              <label class="control-label">Velocidad Terminal \(v_{\mathrm{LSR, max}}\) [km/s]</label>
-              <input type="number" id="rotVmaxInput" class="form-input" value="110.0" step="1.0">
-            </div>
-            <button class="btn btn-primary" id="calcRotationBtn" style="margin-top: 0.5rem;">
-              <i class="fas fa-calculator"></i> Calcular Punto Tangente
-            </button>
-          </div>
+    <!-- SECCIÓN 2: CINEMÁTICA GALÁCTICA -->
+    <section id="rotacion" class="content-section" aria-label="Cinemática galáctica">
+      <h2>Cinemática galáctica — Método del punto tangente</h2>
+      <p class="section-lead">
+        En el primer cuadrante galáctico (0° &lt; <var>l</var> &lt; 90°, <var>b</var> ≈ 0°), la velocidad radial terminal
+        <var>v</var><sub>LSR,max</sub> corresponde al punto donde la visual es tangente a una órbita circular de radio
+        <var>R</var><sub>tan</sub> = <var>R</var><sub>0</sub> sin(<var>l</var>).
+      </p>
 
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-chart-pie"></i> Resultados Cinemáticos</h4>
-            <div class="metric-box" style="margin-bottom: 0.5rem;">
-              <div class="metric-label">Radio Galactocéntrico Tangente \(R_{\mathrm{tan}}\)</div>
-              <div class="metric-val" id="rotRtan">--</div>
+      <div class="rotation-layout">
+        <div class="rotation-controls">
+          <fieldset class="lab-box">
+            <legend>Parámetros de entrada</legend>
+            <div class="field-row">
+              <label for="rotLInput">Longitud <var>l</var> [°]</label>
+              <input type="number" id="rotLInput" class="num-input" value="30.0" min="1" max="89" step="0.5">
             </div>
-            <div class="metric-box" style="margin-bottom: 0.5rem;">
-              <div class="metric-label">Velocidad Orbital Observada \(\Theta(R)\)</div>
-              <div class="metric-val emerald" id="rotThetaObs">--</div>
+            <div class="field-row">
+              <label for="rotVmaxInput"><var>v</var><sub>LSR,max</sub> [km/s]</label>
+              <input type="number" id="rotVmaxInput" class="num-input" value="110.0" step="1.0">
             </div>
-            <div class="metric-box" style="margin-bottom: 0.5rem;">
-              <div class="metric-label">Predicción Kepleriana (sin Halo)</div>
-              <div class="metric-val rose" id="rotThetaKep">--</div>
+            <div class="btn-row">
+              <button type="button" id="calcRotationBtn" class="btn-solid">Calcular</button>
+              <button type="button" id="syncRotationBtn">Usar perfil activo</button>
             </div>
-            <div class="metric-box">
-              <div class="metric-label">Exceso por Materia Oscura \(\Delta\Theta\)</div>
-              <div class="metric-val amber" id="rotDarkMatterDiff">--</div>
-            </div>
-          </div>
-        </aside>
+            <p id="rotNote" class="note-text"></p>
+          </fieldset>
 
-        <div class="main-plot-area">
-          <div class="canvas-container">
-            <canvas id="rotationCanvas" width="1000" height="480"></canvas>
-          </div>
-          <div class="panel-card" style="margin-top: 1.25rem;">
-            <h4 class="panel-title"><i class="fas fa-info-circle"></i> Interpretación Astrofísica: Curva de Rotación Plana</h4>
-            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
-              Si la masa de la galaxia estuviera concentrada en el bulbo luminoso central (como los planetas en el Sistema Solar), la velocidad orbital decaería según la ley de Kepler: \(\Theta(R) \propto R^{-1/2}\). En cambio, las observaciones de 21 cm de hidrógeno neutro muestran que la curva permanece plana (\(\Theta \approx 220\ \mathrm{km/s}\)) hasta radios muy lejanos, proporcionando una de las evidencias empíricas más contundentes de la existencia de un <strong>halo masivo de materia oscura</strong>.
-            </p>
-          </div>
+          <fieldset class="lab-box">
+            <legend>Resultados (<var>R</var><sub>0</sub> = 8.122 kpc, <var>Θ</var><sub>0</sub> = 220 km/s)</legend>
+            <table class="data-table compact">
+              <tbody>
+                <tr>
+                  <th scope="row">Radio tangente <var>R</var><sub>tan</sub></th>
+                  <td class="num" id="rotRtan">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Velocidad circular <var>Θ</var>(<var>R</var><sub>tan</sub>)</th>
+                  <td class="num" id="rotThetaObs">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Referencia kepleriana</th>
+                  <td class="num" id="rotThetaKep">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Diferencia Δ<var>Θ</var></th>
+                  <td class="num" id="rotDarkMatterDiff">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </fieldset>
         </div>
 
-      </div>
-    </section>
-
-    <!-- Tab 3: Gaussian Decomposition -->
-    <section class="tab-pane" id="tab-gaussian">
-      <div class="workbench-grid">
-        
-        <aside class="sidebar-controls">
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-project-diagram"></i> Deconvolución Multi-Componente</h4>
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
-              Separa la línea de emisión integrada en sub-componentes gaussianas individuales que corresponden a diferentes brazos espirales o nubes interestelares.
-            </p>
-            <div class="control-group">
-              <div class="control-label">
-                <span>Número de Componentes:</span>
-                <span id="nGaussVal" class="metric-val" style="font-size: 0.9rem;">3</span>
-              </div>
-              <input type="range" id="nGaussSlider" class="range-slider" min="1" max="4" value="3">
-            </div>
-            <button class="btn btn-primary" id="fitGaussBtn" style="margin-top: 0.5rem;">
-              <i class="fas fa-wave-square"></i> Ajustar Componentes
-            </button>
-            <div style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan);" id="gaussChi2">
-              χ²_red: --
-            </div>
+        <div class="rotation-plot-col">
+          <div class="plot-frame">
+            <canvas id="rotationCanvas" width="760" height="380" aria-label="Curva de rotación galáctica"></canvas>
           </div>
-        </aside>
-
-        <div class="main-plot-area">
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-list-ul"></i> Componentes Espirales Identificadas</h4>
-            <div class="gauss-components-list" id="gaussianComponentsList">
-              <div style="color: var(--text-muted); font-size: 0.85rem;">Hacé clic en 'Ajustar Componentes' para ejecutar el algoritmo de deconvolución Levenberg-Marquardt.</div>
-            </div>
-          </div>
-          <div class="panel-card">
-            <h4 class="panel-title"><i class="fas fa-lightbulb"></i> Física del Perfil</h4>
-            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
-              Cada componente gaussiana ajustada representa una nube o filamento de hidrógeno neutro (\(\mathrm{H\,I}\)) con velocidad central \(v_0\) y dispersión térmica/turbulenta \(\sigma_v\). A partir de la dispersión se establece una cota superior estricta para la temperatura cinética del gas:
-              \[ T_k \le \frac{m_{\mathrm{H}} \sigma_v^2}{k_B} \approx 121.2 \cdot \left(\frac{\sigma_v}{\mathrm{km/s}}\right)^2\ \mathrm{K} \]
-            </p>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Tab 4: Web Audio Sonification -->
-    <section class="tab-pane" id="tab-sonification">
-      <div class="panel-card" style="max-width: 900px; margin: 0 auto;">
-        <h4 class="panel-title"><i class="fas fa-volume-up"></i> Sonificador Web Audio: Escuchá la Vía Láctea en 21 cm</h4>
-        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
-          Esta herramienta utiliza la API de audio del navegador para mapear las velocidades Doppler del hidrógeno neutro en frecuencias audibles para el oído humano (\(150\ \mathrm{Hz} - 1200\ \mathrm{Hz}\)), modulando el volumen de acuerdo a la temperatura de brillo (\(T_B\)). A medida que el barrido avanza, podés percibir auditivamente el paso de los diferentes brazos espirales de nuestra galaxia.
-        </p>
-
-        <div class="control-group">
-          <div class="control-label">
-            <span>Duración del Barrido Sonoro:</span>
-            <span id="audioDurationVal" class="metric-val" style="font-size: 0.9rem;">8s</span>
-          </div>
-          <input type="range" id="audioDurationSlider" class="range-slider" min="3" max="20" step="1" value="8">
-        </div>
-
-        <div class="audio-progress">
-          <div class="audio-progress-bar" id="audioProgressBar"></div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-          <span id="audioStatusText" style="font-size: 0.85rem; color: var(--text-sub);">Listo</span>
-          <span id="audioCurrentFreq" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan);">--</span>
-        </div>
-
-        <div class="btn-group">
-          <button class="btn btn-primary" id="playAudioBtn" style="padding: 0.85rem 1.5rem; font-size: 1rem;">
-            <i class="fas fa-play"></i> Escuchar Doppler de la Vía Láctea
-          </button>
-          <button class="btn" id="stopAudioBtn" style="flex: none; padding: 0.85rem 1.5rem;">
-            <i class="fas fa-stop"></i> Detener
-          </button>
+          <p class="caption">
+            Comparación entre la curva plana de referencia (<var>Θ</var><sub>0</sub> = 220 km/s), el decaimiento kepleriano escalado al círculo solar (<var>Θ</var> ∝ <var>R</var><sup>−1/2</sup>), puntos de referencia del disco interno (cuadrados grises) y el punto tangente calculado.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- Tab 5: Terminal CLI and Documentation -->
-    <section class="tab-pane" id="tab-terminal">
-      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-        
-        <!-- Interactive Terminal CLI -->
-        <div id="cliContainer"></div>
+    <!-- SECCIÓN 3: REFERENCIA FÍSICA Y USO EN PYTHON -->
+    <section id="referencia" class="content-section reference-section" aria-label="Referencia técnica">
+      <h2>Constantes, relaciones físicas y herramienta de escritorio</h2>
 
-        <!-- Documentation Card -->
-        <div class="docs-content">
-          <h2>Fundamentos de la Radioastronomía de la Línea H I (21 cm)</h2>
-          
-          <h3>1. La Transición Hiperfina del Hidrógeno Neutro</h3>
-          <p>
-            En el estado fundamental del átomo de hidrógeno (\(1s\)), la interacción dipolar magnética entre el espín del protón y el espín del electrón produce una división hiperfina con una diferencia de energía ínfima de \(\Delta E \approx 5.874 \times 10^{-6}\ \mathrm{eV}\). La transición prohibida de dipolo magnético entre el estado paralelo (\(F=1\)) y antiparalelo (\(F=0\)) emite un fotón a una frecuencia natural de reposo de:
-            \[ \nu_0 = 1420.405751768\ \mathrm{MHz} \quad (\lambda_0 \approx 21.106114\ \mathrm{cm}) \]
-            La tasa de transición espontánea de Einstein es extraordinariamente baja (\(A_{10} \approx 2.85 \times 10^{-15}\ \mathrm{s}^{-1}\), con una vida media de \(\sim 11\ \mathrm{millones\ de\ a\tilde{n}os}\)), pero debido a la inmensa abundancia cósmica de hidrógeno neutro, la línea de 21 cm es la sonda más potente para mapear la galaxia a través del polvo interestelar opaco a la luz visible.
-          </p>
-
-          <h3>2. Convención Doppler Radioastronómica</h3>
-          <p>
-            En radioastronomía se emplea convencionalmente la aproximación Doppler lineal referida a la frecuencia de reposo:
-            \[ v = c \cdot \frac{\nu_0 - \nu}{\nu_0} \]
-            Para velocidades pequeñas frente a \(c\), coincide con la convención óptica \(v = c \cdot (\nu_0 - \nu)/\nu\). Para objetos de alto corrimiento al rojo (galaxias lejanas), se aplica la fórmula relativista exacta:
-            \[ v = c \cdot \frac{\nu_0^2 - \nu^2}{\nu_0^2 + \nu^2} \]
-          </p>
-
-          <h3>3. Corrección al Estándar Local de Reposo (LSR)</h3>
-          <p>
-            El movimiento orbital del Sol alrededor del centro galáctico (\(v_\odot \approx 20\ \mathrm{km/s}\) hacia el ápice solar en \(\alpha = 18^\mathrm{h}, \delta = +30^\circ\), o \(l_\odot \approx 56.2^\circ, b_\odot \approx 22.8^\circ\)) introduce un corrimiento sistemático en las observaciones topocéntricas. La proyección sobre la línea de visión es:
-            \[ v_{\mathrm{LSR}} = v_{\mathrm{topo}} + v_\odot \cdot [\cos(b)\cos(b_\odot)\cos(l - l_\odot) + \sin(b)\sin(b_\odot)] \]
-          </p>
-
-          <h3>4. Densidad de Columna de Hidrógeno Neutro \(N_{\mathrm{HI}}\)</h3>
-          <p>
-            Bajo la aproximación de medio ópticamente delgado (\(\tau \ll 1\)), la densidad de columna de átomos de hidrógeno a lo largo de la línea de visión es directamente proporcional a la integral de la temperatura de brillo:
-            \[ N_{\mathrm{HI}} = 1.8224 \times 10^{18}\ \mathrm{cm}^{-2} \cdot \int T_B(v)\,dv \quad [T_B\ \mathrm{en\ K},\ v\ \mathrm{en\ km/s}] \]
-            Cuando el gas es ópticamente grueso, se introduce la temperatura de spin \(T_{\mathrm{spin}}\):
-            \[ N_{\mathrm{HI}} = -1.8224 \times 10^{18}\ \mathrm{cm}^{-2} \cdot T_{\mathrm{spin}} \int \ln\left(1 - \frac{T_B(v)}{T_{\mathrm{spin}} - T_{\mathrm{bg}}}\right)\,dv \]
-          </p>
-
-          <h3>5. Método del Punto Tangente y Curva de Rotación</h3>
-          <p>
-            Para longitudes galácticas en el plano \(b \approx 0^\circ\) con \(0^\circ < l < 90^\circ\), la geometría euclidiana determina que la distancia mínima al centro galáctico se produce en el punto tangente:
-            \[ R_{\mathrm{tan}} = R_0 \cdot \sin(l) \]
-            En dicho punto, la velocidad radial proyectada es máxima (\(v_{\mathrm{max}}\)), y la velocidad circular orbital es:
-            \[ \Theta(R_{\mathrm{tan}}) = v_{\mathrm{LSR, max}} + \Theta_0 \cdot \sin(l) \]
-            donde \(R_0 \approx 8.122\ \mathrm{kpc}\) y \(\Theta_0 \approx 220\ \mathrm{km/s}\).
-          </p>
-        </div>
-
+      <h3>Constantes adoptadas</h3>
+      <div class="table-scroll">
+        <table class="data-table compact ref-table">
+          <thead>
+            <tr>
+              <th scope="col">Magnitud</th>
+              <th scope="col">Símbolo</th>
+              <th scope="col">Valor</th>
+              <th scope="col">Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Frecuencia de reposo H I (F = 1 → 0)</td>
+              <td class="mono">ν₀</td>
+              <td class="num">1420.405751768 MHz</td>
+              <td>Transición hiperfina 1s del hidrógeno neutro</td>
+            </tr>
+            <tr>
+              <td>Longitud de onda en reposo</td>
+              <td class="mono">λ₀</td>
+              <td class="num">21.106114 cm</td>
+              <td>c / ν₀ con c = 299792.458 km/s</td>
+            </tr>
+            <tr>
+              <td>Factor de densidad de columna</td>
+              <td class="mono">C<sub>HI</sub></td>
+              <td class="num">1.8224 × 10¹⁸ cm⁻² (K·km/s)⁻¹</td>
+              <td>Aproximación ópticamente delgada</td>
+            </tr>
+            <tr>
+              <td>Ápice solar estándar (IAU)</td>
+              <td class="mono">(v<sub>⊙</sub>, l<sub>⊙</sub>, b<sub>⊙</sub>)</td>
+              <td class="num">20.0 km/s; 56.2°, +22.8°</td>
+              <td>Proyección analítica LSR (sin efemérides terrestres)</td>
+            </tr>
+            <tr>
+              <td>Círculo solar galáctico</td>
+              <td class="mono">R₀, Θ₀</td>
+              <td class="num">8.122 kpc; 220.0 km/s</td>
+              <td>Referencia para el método del punto tangente</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <h3>Relaciones empleadas</h3>
+      <ul class="eq-list">
+        <li>
+          <strong>Convenciones Doppler:</strong>
+          radio <span class="mono">v = c (ν₀ − ν) / ν₀</span>;
+          óptica <span class="mono">v = c (ν₀ − ν) / ν</span>;
+          relativista <span class="mono">v = c (ν₀² − ν²) / (ν₀² + ν²)</span>.
+        </li>
+        <li>
+          <strong>Proyección al Estándar Local de Reposo (LSR):</strong>
+          <span class="mono">v<sub>LSR</sub> = v<sub>topo</sub> + v<sub>⊙</sub> [cos(b) cos(b<sub>⊙</sub>) cos(l − l<sub>⊙</sub>) + sin(b) sin(b<sub>⊙</sub>)]</span>.
+          Si un archivo importado no declara coordenadas <span class="mono">(l, b)</span>, la corrección LSR no se inventa y se indica como no disponible.
+        </li>
+        <li>
+          <strong>Densidad de columna <var>N</var><sub>HI</sub>:</strong>
+          en el límite ópticamente delgado, <span class="mono">N<sub>HI</sub> = 1.8224 × 10¹⁸ cm⁻² · ∫ T<sub>B</sub>(v) dv</span>;
+          con corrección por profundidad óptica y temperatura de espín <var>T</var><sub>spin</sub>,
+          <span class="mono">N<sub>HI</sub> = −1.8224 × 10¹⁸ · T<sub>spin</sub> · ∫ ln(1 − T<sub>B</sub>(v) / (T<sub>spin</sub> − T<sub>bg</sub>)) dv</span>
+          con <span class="mono">T<sub>bg</sub> = 2.73 K</span>. Sólo se calcula cuando la escala vertical está calibrada en temperatura de brillo [K].
+        </li>
+        <li>
+          <strong>Cota superior de temperatura cinética:</strong>
+          <span class="mono">T<sub>k</sub> ≤ m<sub>H</sub> σ<sub>v</sub>² / k<sub>B</sub> ≈ 121.2 · (σ<sub>v</sub> / [km/s])² K</span>.
+        </li>
+        <li>
+          <strong>Punto tangente (0° &lt; <var>l</var> &lt; 90°):</strong>
+          <span class="mono">R<sub>tan</sub> = R₀ sin(l)</span> y
+          <span class="mono">Θ(R<sub>tan</sub>) = v<sub>LSR,max</sub> + Θ₀ sin(l)</span>.
+        </li>
+      </ul>
+
+      <h3>Importación de archivos locales y CLI en Python</h3>
+      <p>
+        Podés arrastrar o abrir archivos <code>.csv</code>, <code>.tsv</code> o <code>.txt</code> de dos columnas
+        (<code>frecuencia, intensidad</code> o <code>velocidad, intensidad</code>; las líneas con <code>#</code> y encabezados de texto se omiten automáticamente)
+        o archivos <code>.json</code> exportados por esta herramienta. El importador detecta automáticamente si el eje X corresponde a frecuencia en Hz, kHz, MHz, GHz o velocidad radial en km/s. Los archivos tabulares sin calibración explícita en Kelvin se tratan como potencia relativa para no fabricar densidades de columna inválidas.
+      </p>
+      <p>
+        Para trabajar con archivos <strong>FITS 1D con WCS espectral</strong> y correcciones topocéntricas → LSRK completas (con época UTC, ubicación del observatorio y coordenadas del cielo vía <code>astropy.coordinates.SpectralCoord</code>), instalá el paquete Python local:
+      </p>
+      <pre class="code-block"><code>git clone https://github.com/lorenhey/h-line-workbench.git
+cd h-line-workbench
+pip install .
+hline demo</code></pre>
     </section>
 
   </main>
 
-  <!-- App Footer -->
-  <footer class="app-footer">
-    <div>
-      <strong>H-Line Workbench v2.0.0</strong> — Aplicación científica de ejecución 100% en el cliente (Zero-Backend).
-    </div>
-    <div class="footer-links">
-      <span>Desarrollado para astronomía y radiofísica</span> • 
-      <a href="https://github.com/lorenhey/h-line-workbench" target="_blank">GitHub</a> • 
-      <a href="https://github.com/lorenhey" target="_blank">@lorenhey</a>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        <strong>Dominio público — CC0 1.0 Universal:</strong> el código propio, los perfiles sintéticos y la documentación de <code>h-line-workbench</code> se dedican al dominio público bajo
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
+        (<a href="LICENSE">LICENSE</a>). Las dependencias externas del paquete Python (<code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>astropy</code>, <code>PySide6</code>, <code>pyqtgraph</code>) conservan sus licencias originales.
+      </p>
+      <p class="footer-meta">
+        <a href="https://github.com/lorenhey/h-line-workbench" target="_blank" rel="noopener noreferrer">github.com/lorenhey/h-line-workbench</a>
+      </p>
     </div>
   </footer>
 
-  <!-- Core Scripts -->
   <script src="js/hline-engine.js"></script>
   <script src="js/hline-catalog.js"></script>
   <script src="js/hline-plotter.js"></script>
-  <script src="js/hline-cli.js"></script>
   <script src="js/hline-app.js"></script>
 </body>
 </html>
