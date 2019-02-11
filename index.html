@@ -4,19 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Herramienta de escritorio, librería Python y banco de trabajo web para inspeccionar y procesar espectros de la línea H I de 21 cm. / Desktop tool, Python library, and web workbench to inspect and process 21 cm H I line spectra.">
   <title>h-line-workbench — Espectroscopía de la línea H I de 21 cm</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' fill='%23ffffff' stroke='%23000000' stroke-width='4'/%3E%3Cpolyline points='8,48 20,48 26,34 32,14 38,38 44,28 50,48 56,48' fill='none' stroke='%23000000' stroke-width='4' stroke-linejoin='miter'/%3E%3C/svg%3E">
   <script>
     (function () {
       var stored = 'system';
+      var storedLang = 'es';
       try {
         var val = localStorage.getItem('hline-theme');
         if (val === 'system' || val === 'dark' || val === 'light') stored = val;
+        var lval = localStorage.getItem('hline-lang');
+        if (lval === 'es' || lval === 'en') storedLang = lval;
       } catch (e) {}
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       var resolved = stored === 'system' ? (prefersDark ? 'dark' : 'light') : stored;
       document.documentElement.dataset.themeMode = stored;
       document.documentElement.dataset.resolvedTheme = resolved;
+      document.documentElement.dataset.lang = storedLang;
+      document.documentElement.lang = storedLang;
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
@@ -24,7 +30,7 @@
 <body>
 
   <div id="dropOverlay" class="drop-overlay" hidden aria-hidden="true">
-    <div class="drop-overlay-box">
+    <div class="drop-overlay-box" data-i18n-html="dropOverlay">
       Soltá un archivo <code>.csv</code>, <code>.tsv</code>, <code>.txt</code> o <code>.json</code> para abrir el espectro.
     </div>
   </div>
@@ -33,22 +39,26 @@
     <div class="header-inner">
       <div class="header-title-block">
         <h1>h-line-workbench</h1>
-        <p class="header-subtitle">
+        <p class="header-subtitle" data-i18n-html="headerSubtitle">
           Línea H I de 21 cm · <span class="mono">ν₀ = 1420.405751768 MHz</span> · <span class="mono">λ₀ = 21.106114 cm</span>
         </p>
       </div>
       <div class="header-right">
-        <nav class="site-nav" aria-label="Secciones">
-          <a href="#espectro">Espectro</a>
-          <a href="#rotacion">Rotación</a>
-          <a href="#referencia">Referencia</a>
+        <nav class="site-nav" aria-label="Secciones" data-i18n-aria="navAria">
+          <a href="#espectro" data-i18n="navSpectrum">Espectro</a>
+          <a href="#rotacion" data-i18n="navRotation">Rotación</a>
+          <a href="#referencia" data-i18n="navReference">Referencia</a>
           <a href="https://github.com/lorenhey/h-line-workbench" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
-        <div class="theme-control" role="group" aria-label="Tema de color">
-          <span class="theme-label">Tema:</span>
-          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
-          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+        <div class="lang-control" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn" data-lang-choice="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="theme-control" role="group" aria-label="Tema de color" data-i18n-aria="themeAria">
+          <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+          <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
         </div>
       </div>
     </div>
@@ -57,20 +67,20 @@
   <main class="page-main">
 
     <!-- SECCIÓN 1: BANCO DE TRABAJO ESPECTRAL -->
-    <section id="espectro" class="workbench-section" aria-label="Análisis espectral">
+    <section id="espectro" class="workbench-section" aria-label="Análisis espectral" data-i18n-aria="secSpectrumAria">
 
       <!-- Barra de instrumento -->
       <div class="toolbar">
         <div class="tb-group tb-source">
-          <label for="catalogSelect">Perfil</label>
+          <label for="catalogSelect" data-i18n="tbProfile">Perfil</label>
           <select id="catalogSelect"></select>
           <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.json" hidden>
-          <button type="button" id="openFileBtn">Abrir archivo…</button>
+          <button type="button" id="openFileBtn" data-i18n="tbOpenFile">Abrir archivo…</button>
         </div>
 
         <div class="tb-group">
-          <span class="tb-label">Eje</span>
-          <div class="seg-group" role="group" aria-label="Unidad del eje espectral">
+          <span class="tb-label" data-i18n="tbAxis">Eje</span>
+          <div class="seg-group" role="group" aria-label="Unidad del eje espectral" data-i18n-aria="tbAxisAria">
             <button type="button" id="unitKmsBtn" class="seg-btn active" aria-pressed="true">km/s</button>
             <button type="button" id="unitMhzBtn" class="seg-btn" aria-pressed="false">MHz</button>
           </div>
@@ -79,9 +89,9 @@
         <div class="tb-group">
           <label for="dopplerSelect">Doppler</label>
           <select id="dopplerSelect">
-            <option value="radio" selected>Radio</option>
-            <option value="optical">Óptica</option>
-            <option value="relativistic">Relativista</option>
+            <option value="radio" selected data-i18n="dopplerRadio">Radio</option>
+            <option value="optical" data-i18n="dopplerOptical">Óptica</option>
+            <option value="relativistic" data-i18n="dopplerRelativistic">Relativista</option>
           </select>
         </div>
 
@@ -94,7 +104,7 @@
         </div>
 
         <div class="tb-group tb-export">
-          <span class="tb-label">Exportar</span>
+          <span class="tb-label" data-i18n="tbExport">Exportar</span>
           <button type="button" id="exportCsvBtn">CSV</button>
           <button type="button" id="exportJsonBtn">JSON</button>
           <button type="button" id="exportPngBtn">PNG</button>
@@ -107,62 +117,62 @@
         <!-- Columna principal: espectro y tabla de mediciones -->
         <div class="spectrum-column">
           <div class="plot-frame">
-            <canvas id="spectrumCanvas" width="900" height="440" aria-label="Gráfico del espectro H I de 21 cm"></canvas>
+            <canvas id="spectrumCanvas" width="900" height="440" aria-label="Gráfico del espectro H I de 21 cm" data-i18n-aria="canvasSpectrumAria"></canvas>
             <div class="plot-status">
               <span id="cursorReadout" class="mono">Cursor: mové el puntero sobre el espectro</span>
-              <span class="plot-hint">Arrastrá en el gráfico para fijar ROI · Soltá un archivo en la ventana para cargarlo</span>
+              <span class="plot-hint" data-i18n="plotHint">Arrastrá en el gráfico para fijar ROI · Soltá un archivo en la ventana para cargarlo</span>
             </div>
           </div>
 
           <fieldset class="lab-box">
-            <legend>Mediciones en región de interés (ROI)</legend>
+            <legend data-i18n="roiLegend">Mediciones en región de interés (ROI)</legend>
             <div class="roi-controls">
               <label for="roiStartInput">ROI [km/s]:</label>
               <input type="number" id="roiStartInput" class="num-input" step="1" value="-100">
-              <span>a</span>
+              <span data-i18n="roiTo">a</span>
               <input type="number" id="roiEndInput" class="num-input" step="1" value="50">
               <label for="tSpinInput" class="roi-tspin-label"><var>T</var><sub>spin</sub> [K]:</label>
               <input type="number" id="tSpinInput" class="num-input" step="5" min="3" value="125">
-              <button type="button" id="measureRoiBtn" class="btn-solid">Medir</button>
+              <button type="button" id="measureRoiBtn" class="btn-solid" data-i18n="roiMeasure">Medir</button>
             </div>
 
             <div class="table-scroll">
               <table class="data-table">
                 <tbody>
                   <tr>
-                    <th scope="row">Pico de emisión</th>
+                    <th scope="row" data-i18n="tblPeak">Pico de emisión</th>
                     <td class="num" id="resPeakTb">—</td>
-                    <th scope="row">Posición del pico</th>
+                    <th scope="row" data-i18n="tblPeakPos">Posición del pico</th>
                     <td class="num" id="resPeakV">—</td>
                   </tr>
                   <tr>
-                    <th scope="row">Centroide ⟨<var>v</var>⟩</th>
+                    <th scope="row" data-i18n-html="tblCentroid">Centroide ⟨<var>v</var>⟩</th>
                     <td class="num" id="resCentroid">—</td>
-                    <th scope="row">Ancho <var>W</var><sub>50</sub> (FWHM)</th>
+                    <th scope="row" data-i18n-html="tblFwhm">Ancho <var>W</var><sub>50</sub> (FWHM)</th>
                     <td class="num" id="resFwhm">—</td>
                   </tr>
                   <tr>
-                    <th scope="row">Dispersión <var>σ</var><sub>v</sub></th>
+                    <th scope="row" data-i18n-html="tblSigmaV">Dispersión <var>σ</var><sub>v</sub></th>
                     <td class="num" id="resSigmaV">—</td>
-                    <th scope="row">Cota temp. cinética <var>T</var><sub>k</sub></th>
+                    <th scope="row" data-i18n-html="tblTKinetic">Cota temp. cinética <var>T</var><sub>k</sub></th>
                     <td class="num" id="resTKinetic">—</td>
                   </tr>
                   <tr>
-                    <th scope="row">Ruido RMS (fuera ROI)</th>
+                    <th scope="row" data-i18n="tblRms">Ruido RMS (fuera ROI)</th>
                     <td class="num" id="resRms">—</td>
-                    <th scope="row">Relación señal / ruido</th>
+                    <th scope="row" data-i18n="tblSnr">Relación señal / ruido</th>
                     <td class="num" id="resSnr">—</td>
                   </tr>
                   <tr>
-                    <th scope="row">Área integrada</th>
+                    <th scope="row" data-i18n="tblArea">Área integrada</th>
                     <td class="num" id="resArea">—</td>
-                    <th scope="row">Canales en ROI</th>
+                    <th scope="row" data-i18n="tblChannels">Canales en ROI</th>
                     <td class="num" id="resChannels">—</td>
                   </tr>
                   <tr>
-                    <th scope="row"><var>N</var><sub>HI</sub> (ópt. delgada)</th>
+                    <th scope="row" data-i18n-html="tblNHiThin"><var>N</var><sub>HI</sub> (ópt. delgada)</th>
                     <td class="num" id="resNHiThin">—</td>
-                    <th scope="row"><var>N</var><sub>HI</sub> (corregida por <var>τ</var>)</th>
+                    <th scope="row" data-i18n-html="tblNHiThick"><var>N</var><sub>HI</sub> (corregida por <var>τ</var>)</th>
                     <td class="num" id="resNHiThick">—</td>
                   </tr>
                 </tbody>
@@ -173,76 +183,76 @@
         </div>
 
         <!-- Columna lateral derecha: metadatos y operaciones -->
-        <aside class="inspector-column" aria-label="Metadatos y operaciones">
+        <aside class="inspector-column" aria-label="Metadatos y operaciones" data-i18n-aria="inspectorAria">
           <fieldset class="lab-box">
-            <legend>Observación activa</legend>
+            <legend data-i18n="metaLegend">Observación activa</legend>
             <dl class="meta-list">
-              <dt>Perfil</dt>
+              <dt data-i18n="metaProfile">Perfil</dt>
               <dd id="metaTitle">—</dd>
-              <dt>Origen</dt>
+              <dt data-i18n="metaOrigin">Origen</dt>
               <dd id="metaSource">—</dd>
-              <dt>Coordenadas</dt>
+              <dt data-i18n="metaCoords">Coordenadas</dt>
               <dd id="metaCoords" class="mono">—</dd>
-              <dt>Marco / LSR</dt>
+              <dt data-i18n="metaFrame">Marco / LSR</dt>
               <dd id="metaLsr" class="mono">—</dd>
-              <dt>Escala vertical</dt>
+              <dt data-i18n="metaScale">Escala vertical</dt>
               <dd id="metaIntensityUnit" class="mono">—</dd>
-              <dt>Resolución</dt>
+              <dt data-i18n="metaResolution">Resolución</dt>
               <dd id="metaResolution" class="mono">—</dd>
             </dl>
             <p id="metaDesc" class="meta-desc"></p>
           </fieldset>
 
           <fieldset class="lab-box">
-            <legend>Línea base (no destructiva)</legend>
+            <legend data-i18n="blLegend">Línea base (no destructiva)</legend>
             <div class="field-row">
-              <label for="baselineOrderSelect">Polinomio</label>
+              <label for="baselineOrderSelect" data-i18n="blPoly">Polinomio</label>
               <select id="baselineOrderSelect">
-                <option value="0">Orden 0 (constante)</option>
-                <option value="1" selected>Orden 1 (lineal)</option>
-                <option value="2">Orden 2 (cuadrático)</option>
-                <option value="3">Orden 3 (cúbico)</option>
+                <option value="0" data-i18n="blOrder0">Orden 0 (constante)</option>
+                <option value="1" selected data-i18n="blOrder1">Orden 1 (lineal)</option>
+                <option value="2" data-i18n="blOrder2">Orden 2 (cuadrático)</option>
+                <option value="3" data-i18n="blOrder3">Orden 3 (cúbico)</option>
               </select>
             </div>
             <div class="check-stack">
               <label class="inline-check">
                 <input type="checkbox" id="baselineRobustCheck" checked>
-                Ajuste robusto (sigma-clipping 3σ)
+                <span data-i18n="blRobust">Ajuste robusto (sigma-clipping 3σ)</span>
               </label>
               <label class="inline-check">
                 <input type="checkbox" id="showBaselineCheck" checked>
-                Mostrar ventanas libres y curva base
+                <span data-i18n="blShow">Mostrar ventanas libres y curva base</span>
               </label>
             </div>
             <div class="btn-row">
               <button type="button" id="toggleBaselineSubBtn" class="btn-solid">Sustraer línea base</button>
-              <button type="button" id="resetBaselineBtn">Restablecer</button>
+              <button type="button" id="resetBaselineBtn" data-i18n="blReset">Restablecer</button>
             </div>
             <p id="baselineInfo" class="note-text mono"></p>
           </fieldset>
 
           <fieldset class="lab-box">
-            <legend>Suavizado espectral (no destructivo)</legend>
+            <legend data-i18n="smLegend">Suavizado espectral (no destructivo)</legend>
             <div class="field-row">
-              <label for="smoothMethodSelect">Filtro</label>
+              <label for="smoothMethodSelect" data-i18n="smFilter">Filtro</label>
               <select id="smoothMethodSelect">
-                <option value="none" selected>Sin suavizado (nativo)</option>
-                <option value="boxcar">Boxcar (media móvil)</option>
-                <option value="gaussian">Gaussiano</option>
-                <option value="hanning">Hanning (3 canales)</option>
+                <option value="none" selected data-i18n="smNone">Sin suavizado (nativo)</option>
+                <option value="boxcar" data-i18n="smBoxcar">Boxcar (media móvil)</option>
+                <option value="gaussian" data-i18n="smGaussian">Gaussiano</option>
+                <option value="hanning" data-i18n="smHanning">Hanning (3 canales)</option>
               </select>
             </div>
             <div class="field-row">
-              <label for="smoothWindowInput">Ancho [canales]</label>
+              <label for="smoothWindowInput" data-i18n="smWidth">Ancho [canales]</label>
               <input type="number" id="smoothWindowInput" class="num-input" min="3" max="25" step="2" value="5" disabled>
             </div>
             <p id="smoothInfo" class="note-text mono"></p>
           </fieldset>
 
           <fieldset class="lab-box">
-            <legend>Deconvolución gaussiana</legend>
+            <legend data-i18n="gLegend">Deconvolución gaussiana</legend>
             <div class="field-row">
-              <label for="nGaussSelect">Componentes</label>
+              <label for="nGaussSelect" data-i18n="gComponents">Componentes</label>
               <select id="nGaussSelect">
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -251,8 +261,8 @@
               </select>
             </div>
             <div class="btn-row">
-              <button type="button" id="fitGaussBtn" class="btn-solid">Ajustar</button>
-              <button type="button" id="clearGaussBtn">Limpiar</button>
+              <button type="button" id="fitGaussBtn" class="btn-solid" data-i18n="gFit">Ajustar</button>
+              <button type="button" id="clearGaussBtn" data-i18n="gClear">Limpiar</button>
             </div>
             <p id="gaussSummary" class="note-text mono">Sin ajuste activo.</p>
             <div class="table-scroll" id="gaussTableWrap" hidden>
@@ -275,9 +285,9 @@
     </section>
 
     <!-- SECCIÓN 2: CINEMÁTICA GALÁCTICA -->
-    <section id="rotacion" class="content-section" aria-label="Cinemática galáctica">
-      <h2>Cinemática galáctica — Método del punto tangente</h2>
-      <p class="section-lead">
+    <section id="rotacion" class="content-section" aria-label="Cinemática galáctica" data-i18n-aria="secRotAria">
+      <h2 data-i18n="rotHeading">Cinemática galáctica — Método del punto tangente</h2>
+      <p class="section-lead" data-i18n-html="rotLead">
         En el primer cuadrante galáctico (0° &lt; <var>l</var> &lt; 90°, <var>b</var> ≈ 0°), la velocidad radial terminal
         <var>v</var><sub>LSR,max</sub> corresponde al punto donde la visual es tangente a una órbita circular de radio
         <var>R</var><sub>tan</sub> = <var>R</var><sub>0</sub> sin(<var>l</var>).
@@ -286,9 +296,9 @@
       <div class="rotation-layout">
         <div class="rotation-controls">
           <fieldset class="lab-box">
-            <legend>Parámetros de entrada</legend>
+            <legend data-i18n="rotParamsLegend">Parámetros de entrada</legend>
             <div class="field-row">
-              <label for="rotLInput">Longitud <var>l</var> [°]</label>
+              <label for="rotLInput" data-i18n-html="rotLLabel">Longitud <var>l</var> [°]</label>
               <input type="number" id="rotLInput" class="num-input" value="30.0" min="1" max="89" step="0.5">
             </div>
             <div class="field-row">
@@ -296,30 +306,30 @@
               <input type="number" id="rotVmaxInput" class="num-input" value="110.0" step="1.0">
             </div>
             <div class="btn-row">
-              <button type="button" id="calcRotationBtn" class="btn-solid">Calcular</button>
-              <button type="button" id="syncRotationBtn">Usar perfil activo</button>
+              <button type="button" id="calcRotationBtn" class="btn-solid" data-i18n="rotCalc">Calcular</button>
+              <button type="button" id="syncRotationBtn" data-i18n="rotSync">Usar perfil activo</button>
             </div>
             <p id="rotNote" class="note-text"></p>
           </fieldset>
 
           <fieldset class="lab-box">
-            <legend>Resultados (<var>R</var><sub>0</sub> = 8.122 kpc, <var>Θ</var><sub>0</sub> = 220 km/s)</legend>
+            <legend data-i18n-html="rotResultsLegend">Resultados (<var>R</var><sub>0</sub> = 8.122 kpc, <var>Θ</var><sub>0</sub> = 220 km/s)</legend>
             <table class="data-table compact">
               <tbody>
                 <tr>
-                  <th scope="row">Radio tangente <var>R</var><sub>tan</sub></th>
+                  <th scope="row" data-i18n-html="rotRtanLbl">Radio tangente <var>R</var><sub>tan</sub></th>
                   <td class="num" id="rotRtan">—</td>
                 </tr>
                 <tr>
-                  <th scope="row">Velocidad circular <var>Θ</var>(<var>R</var><sub>tan</sub>)</th>
+                  <th scope="row" data-i18n-html="rotThetaLbl">Velocidad circular <var>Θ</var>(<var>R</var><sub>tan</sub>)</th>
                   <td class="num" id="rotThetaObs">—</td>
                 </tr>
                 <tr>
-                  <th scope="row">Referencia kepleriana</th>
+                  <th scope="row" data-i18n="rotKepLbl">Referencia kepleriana</th>
                   <td class="num" id="rotThetaKep">—</td>
                 </tr>
                 <tr>
-                  <th scope="row">Diferencia Δ<var>Θ</var></th>
+                  <th scope="row" data-i18n-html="rotDiffLbl">Diferencia Δ<var>Θ</var></th>
                   <td class="num" id="rotDarkMatterDiff">—</td>
                 </tr>
               </tbody>
@@ -329,9 +339,9 @@
 
         <div class="rotation-plot-col">
           <div class="plot-frame">
-            <canvas id="rotationCanvas" width="760" height="380" aria-label="Curva de rotación galáctica"></canvas>
+            <canvas id="rotationCanvas" width="760" height="380" aria-label="Curva de rotación galáctica" data-i18n-aria="canvasRotAria"></canvas>
           </div>
-          <p class="caption">
+          <p class="caption" data-i18n-html="rotCaption">
             Comparación entre la curva plana de referencia (<var>Θ</var><sub>0</sub> = 220 km/s), el decaimiento kepleriano escalado al círculo solar (<var>Θ</var> ∝ <var>R</var><sup>−1/2</sup>), puntos de referencia del disco interno (cuadrados grises) y el punto tangente calculado.
           </p>
         </div>
@@ -339,93 +349,93 @@
     </section>
 
     <!-- SECCIÓN 3: REFERENCIA FÍSICA Y USO EN PYTHON -->
-    <section id="referencia" class="content-section reference-section" aria-label="Referencia técnica">
-      <h2>Constantes, relaciones físicas y herramienta de escritorio</h2>
+    <section id="referencia" class="content-section reference-section" aria-label="Referencia técnica" data-i18n-aria="secRefAria">
+      <h2 data-i18n="refHeading">Constantes, relaciones físicas y herramienta de escritorio</h2>
 
-      <h3>Constantes adoptadas</h3>
+      <h3 data-i18n="refConstHeading">Constantes adoptadas</h3>
       <div class="table-scroll">
         <table class="data-table compact ref-table">
           <thead>
             <tr>
-              <th scope="col">Magnitud</th>
-              <th scope="col">Símbolo</th>
-              <th scope="col">Valor</th>
-              <th scope="col">Nota</th>
+              <th scope="col" data-i18n="refColQty">Magnitud</th>
+              <th scope="col" data-i18n="refColSym">Símbolo</th>
+              <th scope="col" data-i18n="refColVal">Valor</th>
+              <th scope="col" data-i18n="refColNote">Nota</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Frecuencia de reposo H I (F = 1 → 0)</td>
+              <td data-i18n="refC1Qty">Frecuencia de reposo H I (F = 1 → 0)</td>
               <td class="mono">ν₀</td>
               <td class="num">1420.405751768 MHz</td>
-              <td>Transición hiperfina 1s del hidrógeno neutro</td>
+              <td data-i18n="refC1Note">Transición hiperfina 1s del hidrógeno neutro</td>
             </tr>
             <tr>
-              <td>Longitud de onda en reposo</td>
+              <td data-i18n="refC2Qty">Longitud de onda en reposo</td>
               <td class="mono">λ₀</td>
               <td class="num">21.106114 cm</td>
-              <td>c / ν₀ con c = 299792.458 km/s</td>
+              <td data-i18n="refC2Note">c / ν₀ con c = 299792.458 km/s</td>
             </tr>
             <tr>
-              <td>Factor de densidad de columna</td>
+              <td data-i18n="refC3Qty">Factor de densidad de columna</td>
               <td class="mono">C<sub>HI</sub></td>
               <td class="num">1.8224 × 10¹⁸ cm⁻² (K·km/s)⁻¹</td>
-              <td>Aproximación ópticamente delgada</td>
+              <td data-i18n="refC3Note">Aproximación ópticamente delgada</td>
             </tr>
             <tr>
-              <td>Ápice solar estándar (IAU)</td>
+              <td data-i18n="refC4Qty">Ápice solar estándar (IAU)</td>
               <td class="mono">(v<sub>⊙</sub>, l<sub>⊙</sub>, b<sub>⊙</sub>)</td>
               <td class="num">20.0 km/s; 56.2°, +22.8°</td>
-              <td>Proyección analítica LSR (sin efemérides terrestres)</td>
+              <td data-i18n="refC4Note">Proyección analítica LSR (sin efemérides terrestres)</td>
             </tr>
             <tr>
-              <td>Círculo solar galáctico</td>
+              <td data-i18n="refC5Qty">Círculo solar galáctico</td>
               <td class="mono">R₀, Θ₀</td>
               <td class="num">8.122 kpc; 220.0 km/s</td>
-              <td>Referencia para el método del punto tangente</td>
+              <td data-i18n="refC5Note">Referencia para el método del punto tangente</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>Relaciones empleadas</h3>
+      <h3 data-i18n="refEqHeading">Relaciones empleadas</h3>
       <ul class="eq-list">
-        <li>
+        <li data-i18n-html="refEq1">
           <strong>Convenciones Doppler:</strong>
           radio <span class="mono">v = c (ν₀ − ν) / ν₀</span>;
           óptica <span class="mono">v = c (ν₀ − ν) / ν</span>;
           relativista <span class="mono">v = c (ν₀² − ν²) / (ν₀² + ν²)</span>.
         </li>
-        <li>
+        <li data-i18n-html="refEq2">
           <strong>Proyección al Estándar Local de Reposo (LSR):</strong>
           <span class="mono">v<sub>LSR</sub> = v<sub>topo</sub> + v<sub>⊙</sub> [cos(b) cos(b<sub>⊙</sub>) cos(l − l<sub>⊙</sub>) + sin(b) sin(b<sub>⊙</sub>)]</span>.
           Si un archivo importado no declara coordenadas <span class="mono">(l, b)</span>, la corrección LSR no se inventa y se indica como no disponible.
         </li>
-        <li>
+        <li data-i18n-html="refEq3">
           <strong>Densidad de columna <var>N</var><sub>HI</sub>:</strong>
           en el límite ópticamente delgado, <span class="mono">N<sub>HI</sub> = 1.8224 × 10¹⁸ cm⁻² · ∫ T<sub>B</sub>(v) dv</span>;
           con corrección por profundidad óptica y temperatura de espín <var>T</var><sub>spin</sub>,
           <span class="mono">N<sub>HI</sub> = −1.8224 × 10¹⁸ · T<sub>spin</sub> · ∫ ln(1 − T<sub>B</sub>(v) / (T<sub>spin</sub> − T<sub>bg</sub>)) dv</span>
           con <span class="mono">T<sub>bg</sub> = 2.73 K</span>. Sólo se calcula cuando la escala vertical está calibrada en temperatura de brillo [K].
         </li>
-        <li>
+        <li data-i18n-html="refEq4">
           <strong>Cota superior de temperatura cinética:</strong>
           <span class="mono">T<sub>k</sub> ≤ m<sub>H</sub> σ<sub>v</sub>² / k<sub>B</sub> ≈ 121.2 · (σ<sub>v</sub> / [km/s])² K</span>.
         </li>
-        <li>
+        <li data-i18n-html="refEq5">
           <strong>Punto tangente (0° &lt; <var>l</var> &lt; 90°):</strong>
           <span class="mono">R<sub>tan</sub> = R₀ sin(l)</span> y
           <span class="mono">Θ(R<sub>tan</sub>) = v<sub>LSR,max</sub> + Θ₀ sin(l)</span>.
         </li>
       </ul>
 
-      <h3>Importación de archivos locales y CLI en Python</h3>
-      <p>
+      <h3 data-i18n="refCliHeading">Importación de archivos locales y CLI en Python</h3>
+      <p data-i18n-html="refCliP1">
         Podés arrastrar o abrir archivos <code>.csv</code>, <code>.tsv</code> o <code>.txt</code> de dos columnas
         (<code>frecuencia, intensidad</code> o <code>velocidad, intensidad</code>; las líneas con <code>#</code> y encabezados de texto se omiten automáticamente)
         o archivos <code>.json</code> exportados por esta herramienta. El importador detecta automáticamente si el eje X corresponde a frecuencia en Hz, kHz, MHz, GHz o velocidad radial en km/s. Los archivos tabulares sin calibración explícita en Kelvin se tratan como potencia relativa para no fabricar densidades de columna inválidas.
       </p>
-      <p>
+      <p data-i18n-html="refCliP2">
         Para trabajar con archivos <strong>FITS 1D con WCS espectral</strong> y correcciones topocéntricas → LSRK completas (con época UTC, ubicación del observatorio y coordenadas del cielo vía <code>astropy.coordinates.SpectralCoord</code>), instalá el paquete Python local:
       </p>
       <pre class="code-block"><code>git clone https://github.com/lorenhey/h-line-workbench.git
@@ -438,7 +448,7 @@ hline demo</code></pre>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>
+      <p data-i18n-html="footerLicense">
         <strong>Dominio público — CC0 1.0 Universal:</strong> el código propio, los perfiles sintéticos y la documentación de <code>h-line-workbench</code> se dedican al dominio público bajo
         <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
         (<a href="LICENSE">LICENSE</a>). Las dependencias externas del paquete Python (<code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>astropy</code>, <code>PySide6</code>, <code>pyqtgraph</code>) conservan sus licencias originales.

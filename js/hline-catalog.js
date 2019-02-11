@@ -13,8 +13,10 @@
   function generateSpectrum(params) {
     const {
       name,
+      nameEn,
       id,
       description,
+      descriptionEn,
       coords, // { l: deg, b: deg }
       vRange, // [vMin, vMax] in km/s
       nChannels = 512,
@@ -86,8 +88,11 @@
     return {
       id,
       name,
+      nameEn: nameEn || name,
       description,
+      descriptionEn: descriptionEn || description,
       source: 'Perfil sintético de referencia',
+      sourceEn: 'Synthetic reference profile',
       isCalibratedK: true,
       intensityUnit: 'K',
       coords,
@@ -107,7 +112,9 @@
     generateSpectrum({
       id: 'mw-perseus-outer',
       name: 'Vía Láctea — Brazos Perseo y Exterior (l = 120°, b = 0°)',
+      nameEn: 'Milky Way — Perseus & Outer Arms (l = 120°, b = 0°)',
       description: 'Perfil sintético en el segundo cuadrante galáctico. Separa tres componentes principales: Brazo Local (v ≈ −5 km/s), Brazo de Perseo (v ≈ −46 km/s) y Brazo Exterior (v ≈ −92 km/s).',
+      descriptionEn: 'Synthetic profile in the second Galactic quadrant. Separates three main components: Local Arm (v ≈ −5 km/s), Perseus Arm (v ≈ −46 km/s), and Outer Arm (v ≈ −92 km/s).',
       coords: { l: 120.0, b: 0.0 },
       vRange: [-160, 60],
       nChannels: 512,
@@ -125,7 +132,9 @@
     generateSpectrum({
       id: 'mw-tangent-scutum',
       name: 'Vía Láctea — Punto tangente Scutum-Centauro (l = 30°, b = 0°)',
+      nameEn: 'Milky Way — Scutum–Centaurus Tangent Point (l = 30°, b = 0°)',
       description: 'Perfil sintético en el primer cuadrante galáctico (l = 30°, b = 0°). Presenta emisión hasta la velocidad terminal v_max ≈ +110 km/s correspondiente al punto tangente en R_tan ≈ 4.06 kpc.',
+      descriptionEn: 'Synthetic profile in the first Galactic quadrant (l = 30°, b = 0°). Shows emission up to the terminal velocity v_max ≈ +110 km/s corresponding to the tangent point at R_tan ≈ 4.06 kpc.',
       coords: { l: 30.0, b: 0.0 },
       vRange: [-40, 150],
       nChannels: 512,
@@ -143,7 +152,9 @@
     generateSpectrum({
       id: 'mw-cygnus-local',
       name: 'Vía Láctea — Región del Cisne / Brazo Local (l = 80°, b = 0°)',
+      nameEn: 'Milky Way — Cygnus Region / Local Arm (l = 80°, b = 0°)',
       description: 'Perfil sintético hacia el plano galáctico en l = 80°. Dominado por la componente local intensa (T_B ≈ 85 K cerca de v ≈ +3.5 km/s) con alas de gas exterior a velocidades negativas.',
+      descriptionEn: 'Synthetic profile along the Galactic plane at l = 80°. Dominated by the bright local component (T_B ≈ 85 K near v ≈ +3.5 km/s) with outer-gas wings at negative velocities.',
       coords: { l: 80.0, b: 0.0 },
       vRange: [-90, 80],
       nChannels: 512,
@@ -161,7 +172,9 @@
     generateSpectrum({
       id: 'mw-galactic-center',
       name: 'Vía Láctea — Centro Galáctico (l = 0°, b = 0°)',
+      nameEn: 'Milky Way — Galactic Center (l = 0°, b = 0°)',
       description: 'Perfil sintético hacia l = 0°, b = 0°. Combina emisión ancha en velocidades positivas y negativas con una depresión estrecha de absorción cerca de v ≈ 0 km/s.',
+      descriptionEn: 'Synthetic profile toward l = 0°, b = 0°. Combines broad emission at positive and negative velocities with a narrow absorption dip near v ≈ 0 km/s.',
       coords: { l: 0.0, b: 0.0 },
       vRange: [-220, 220],
       nChannels: 512,
@@ -182,7 +195,9 @@
     generateSpectrum({
       id: 'high-velocity-cloud-c',
       name: 'Nube de Alta Velocidad — Complejo C (l = 90°, b = +40°)',
+      nameEn: 'High-Velocity Cloud — Complex C (l = 90°, b = +40°)',
       description: 'Perfil sintético a alta latitud galáctica con dos componentes separadas: gas local cerca de v ≈ −6 km/s y una nube de alta velocidad (HVC) a v ≈ −132 km/s.',
+      descriptionEn: 'Synthetic high-Galactic-latitude profile with two separated components: local gas near v ≈ −6 km/s and a high-velocity cloud (HVC) at v ≈ −132 km/s.',
       coords: { l: 90.0, b: 40.0 },
       vRange: [-200, 60],
       nChannels: 512,
@@ -198,7 +213,9 @@
     generateSpectrum({
       id: 'extragalactic-m31',
       name: 'Extragaláctico — Perfil integrado M31 (l = 121.2°, b = −21.6°)',
+      nameEn: 'Extragalactic — Integrated M31 Profile (l = 121.2°, b = −21.6°)',
       description: 'Perfil sintético global de doble pico típico de un disco espiral rotante, centrado en v_sys ≈ −300 km/s con un ancho W50 aproximado de 470 km/s.',
+      descriptionEn: 'Synthetic double-horned global profile typical of a rotating spiral disk, centered at v_sys ≈ −300 km/s with an approximate W50 width of 470 km/s.',
       coords: { l: 121.2, b: -21.6 },
       vRange: [-600, 0],
       nChannels: 512,

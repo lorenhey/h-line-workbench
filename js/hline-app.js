@@ -6,6 +6,227 @@
 (function (window) {
   'use strict';
 
+  const I18N = {
+    es: {
+      pageTitle: 'h-line-workbench — Espectroscopía de la línea H I de 21 cm',
+      dropOverlay: 'Soltá un archivo <code>.csv</code>, <code>.tsv</code>, <code>.txt</code> o <code>.json</code> para abrir el espectro.',
+      headerSubtitle: 'Línea H I de 21 cm · <span class="mono">ν₀ = 1420.405751768 MHz</span> · <span class="mono">λ₀ = 21.106114 cm</span>',
+      navAria: 'Secciones',
+      navSpectrum: 'Espectro',
+      navRotation: 'Rotación',
+      navReference: 'Referencia',
+      themeAria: 'Tema de color',
+      themeLabel: 'Tema:',
+      themeSystem: 'Sistema',
+      themeDark: 'Oscuro',
+      themeLight: 'Claro',
+      secSpectrumAria: 'Análisis espectral',
+      tbProfile: 'Perfil',
+      tbOpenFile: 'Abrir archivo…',
+      tbAxis: 'Eje',
+      tbAxisAria: 'Unidad del eje espectral',
+      dopplerRadio: 'Radio',
+      dopplerOptical: 'Óptica',
+      dopplerRelativistic: 'Relativista',
+      tbExport: 'Exportar',
+      canvasSpectrumAria: 'Gráfico del espectro H I de 21 cm',
+      plotHint: 'Arrastrá en el gráfico para fijar ROI · Soltá un archivo en la ventana para cargarlo',
+      roiLegend: 'Mediciones en región de interés (ROI)',
+      roiTo: 'a',
+      roiMeasure: 'Medir',
+      tblPeak: 'Pico de emisión',
+      tblPeakPos: 'Posición del pico',
+      tblCentroid: 'Centroide ⟨<var>v</var>⟩',
+      tblFwhm: 'Ancho <var>W</var><sub>50</sub> (FWHM)',
+      tblSigmaV: 'Dispersión <var>σ</var><sub>v</sub>',
+      tblTKinetic: 'Cota temp. cinética <var>T</var><sub>k</sub>',
+      tblRms: 'Ruido RMS (fuera ROI)',
+      tblSnr: 'Relación señal / ruido',
+      tblArea: 'Área integrada',
+      tblChannels: 'Canales en ROI',
+      tblNHiThin: '<var>N</var><sub>HI</sub> (ópt. delgada)',
+      tblNHiThick: '<var>N</var><sub>HI</sub> (corregida por <var>τ</var>)',
+      inspectorAria: 'Metadatos y operaciones',
+      metaLegend: 'Observación activa',
+      metaProfile: 'Perfil',
+      metaOrigin: 'Origen',
+      metaCoords: 'Coordenadas',
+      metaFrame: 'Marco / LSR',
+      metaScale: 'Escala vertical',
+      metaResolution: 'Resolución',
+      blLegend: 'Línea base (no destructiva)',
+      blPoly: 'Polinomio',
+      blOrder0: 'Orden 0 (constante)',
+      blOrder1: 'Orden 1 (lineal)',
+      blOrder2: 'Orden 2 (cuadrático)',
+      blOrder3: 'Orden 3 (cúbico)',
+      blRobust: 'Ajuste robusto (sigma-clipping 3σ)',
+      blShow: 'Mostrar ventanas libres y curva base',
+      blReset: 'Restablecer',
+      smLegend: 'Suavizado espectral (no destructivo)',
+      smFilter: 'Filtro',
+      smNone: 'Sin suavizado (nativo)',
+      smBoxcar: 'Boxcar (media móvil)',
+      smGaussian: 'Gaussiano',
+      smHanning: 'Hanning (3 canales)',
+      smWidth: 'Ancho [canales]',
+      gLegend: 'Deconvolución gaussiana',
+      gComponents: 'Componentes',
+      gFit: 'Ajustar',
+      gClear: 'Limpiar',
+      secRotAria: 'Cinemática galáctica',
+      rotHeading: 'Cinemática galáctica — Método del punto tangente',
+      rotLead: 'En el primer cuadrante galáctico (0° &lt; <var>l</var> &lt; 90°, <var>b</var> ≈ 0°), la velocidad radial terminal <var>v</var><sub>LSR,max</sub> corresponde al punto donde la visual es tangente a una órbita circular de radio <var>R</var><sub>tan</sub> = <var>R</var><sub>0</sub> sin(<var>l</var>).',
+      rotParamsLegend: 'Parámetros de entrada',
+      rotLLabel: 'Longitud <var>l</var> [°]',
+      rotCalc: 'Calcular',
+      rotSync: 'Usar perfil activo',
+      rotResultsLegend: 'Resultados (<var>R</var><sub>0</sub> = 8.122 kpc, <var>Θ</var><sub>0</sub> = 220 km/s)',
+      rotRtanLbl: 'Radio tangente <var>R</var><sub>tan</sub>',
+      rotThetaLbl: 'Velocidad circular <var>Θ</var>(<var>R</var><sub>tan</sub>)',
+      rotKepLbl: 'Referencia kepleriana',
+      rotDiffLbl: 'Diferencia Δ<var>Θ</var>',
+      canvasRotAria: 'Curva de rotación galáctica',
+      rotCaption: 'Comparación entre la curva plana de referencia (<var>Θ</var><sub>0</sub> = 220 km/s), el decaimiento kepleriano escalado al círculo solar (<var>Θ</var> ∝ <var>R</var><sup>−1/2</sup>), puntos de referencia del disco interno (cuadrados grises) y el punto tangente calculado.',
+      secRefAria: 'Referencia técnica',
+      refHeading: 'Constantes, relaciones físicas y herramienta de escritorio',
+      refConstHeading: 'Constantes adoptadas',
+      refColQty: 'Magnitud',
+      refColSym: 'Símbolo',
+      refColVal: 'Valor',
+      refColNote: 'Nota',
+      refC1Qty: 'Frecuencia de reposo H I (F = 1 → 0)',
+      refC1Note: 'Transición hiperfina 1s del hidrógeno neutro',
+      refC2Qty: 'Longitud de onda en reposo',
+      refC2Note: 'c / ν₀ con c = 299792.458 km/s',
+      refC3Qty: 'Factor de densidad de columna',
+      refC3Note: 'Aproximación ópticamente delgada',
+      refC4Qty: 'Ápice solar estándar (IAU)',
+      refC4Note: 'Proyección analítica LSR (sin efemérides terrestres)',
+      refC5Qty: 'Círculo solar galáctico',
+      refC5Note: 'Referencia para el método del punto tangente',
+      refEqHeading: 'Relaciones empleadas',
+      refEq1: '<strong>Convenciones Doppler:</strong> radio <span class="mono">v = c (ν₀ − ν) / ν₀</span>; óptica <span class="mono">v = c (ν₀ − ν) / ν</span>; relativista <span class="mono">v = c (ν₀² − ν²) / (ν₀² + ν²)</span>.',
+      refEq2: '<strong>Proyección al Estándar Local de Reposo (LSR):</strong> <span class="mono">v<sub>LSR</sub> = v<sub>topo</sub> + v<sub>⊙</sub> [cos(b) cos(b<sub>⊙</sub>) cos(l − l<sub>⊙</sub>) + sin(b) sin(b<sub>⊙</sub>)]</span>. Si un archivo importado no declara coordenadas <span class="mono">(l, b)</span>, la corrección LSR no se inventa y se indica como no disponible.',
+      refEq3: '<strong>Densidad de columna <var>N</var><sub>HI</sub>:</strong> en el límite ópticamente delgado, <span class="mono">N<sub>HI</sub> = 1.8224 × 10¹⁸ cm⁻² · ∫ T<sub>B</sub>(v) dv</span>; con corrección por profundidad óptica y temperatura de espín <var>T</var><sub>spin</sub>, <span class="mono">N<sub>HI</sub> = −1.8224 × 10¹⁸ · T<sub>spin</sub> · ∫ ln(1 − T<sub>B</sub>(v) / (T<sub>spin</sub> − T<sub>bg</sub>)) dv</span> con <span class="mono">T<sub>bg</sub> = 2.73 K</span>. Sólo se calcula cuando la escala vertical está calibrada en temperatura de brillo [K].',
+      refEq4: '<strong>Cota superior de temperatura cinética:</strong> <span class="mono">T<sub>k</sub> ≤ m<sub>H</sub> σ<sub>v</sub>² / k<sub>B</sub> ≈ 121.2 · (σ<sub>v</sub> / [km/s])² K</span>.',
+      refEq5: '<strong>Punto tangente (0° &lt; <var>l</var> &lt; 90°):</strong> <span class="mono">R<sub>tan</sub> = R₀ sin(l)</span> y <span class="mono">Θ(R<sub>tan</sub>) = v<sub>LSR,max</sub> + Θ₀ sin(l)</span>.',
+      refCliHeading: 'Importación de archivos locales y CLI en Python',
+      refCliP1: 'Podés arrastrar o abrir archivos <code>.csv</code>, <code>.tsv</code> o <code>.txt</code> de dos columnas (<code>frecuencia, intensidad</code> o <code>velocidad, intensidad</code>; las líneas con <code>#</code> y encabezados de texto se omiten automáticamente) o archivos <code>.json</code> exportados por esta herramienta. El importador detecta automáticamente si el eje X corresponde a frecuencia en Hz, kHz, MHz, GHz o velocidad radial en km/s. Los archivos tabulares sin calibración explícita en Kelvin se tratan como potencia relativa para no fabricar densidades de columna inválidas.',
+      refCliP2: 'Para trabajar con archivos <strong>FITS 1D con WCS espectral</strong> y correcciones topocéntricas → LSRK completas (con época UTC, ubicación del observatorio y coordenadas del cielo vía <code>astropy.coordinates.SpectralCoord</code>), instalá el paquete Python local:',
+      footerLicense: '<strong>Dominio público — CC0 1.0 Universal:</strong> el código propio, los perfiles sintéticos y la documentación de <code>h-line-workbench</code> se dedican al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="LICENSE">LICENSE</a>). Las dependencias externas del paquete Python (<code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>astropy</code>, <code>PySide6</code>, <code>pyqtgraph</code>) conservan sus licencias originales.'
+    },
+    en: {
+      pageTitle: 'h-line-workbench — 21 cm H I Line Spectroscopy',
+      dropOverlay: 'Drop a <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, or <code>.json</code> file to open the spectrum.',
+      headerSubtitle: '21 cm H I line · <span class="mono">ν₀ = 1420.405751768 MHz</span> · <span class="mono">λ₀ = 21.106114 cm</span>',
+      navAria: 'Sections',
+      navSpectrum: 'Spectrum',
+      navRotation: 'Rotation',
+      navReference: 'Reference',
+      themeAria: 'Color theme',
+      themeLabel: 'Theme:',
+      themeSystem: 'System',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      secSpectrumAria: 'Spectral analysis',
+      tbProfile: 'Profile',
+      tbOpenFile: 'Open file…',
+      tbAxis: 'Axis',
+      tbAxisAria: 'Spectral axis unit',
+      dopplerRadio: 'Radio',
+      dopplerOptical: 'Optical',
+      dopplerRelativistic: 'Relativistic',
+      tbExport: 'Export',
+      canvasSpectrumAria: '21 cm H I spectrum plot',
+      plotHint: 'Drag on the plot to set ROI · Drop a file anywhere in the window to load it',
+      roiLegend: 'Region of interest (ROI) measurements',
+      roiTo: 'to',
+      roiMeasure: 'Measure',
+      tblPeak: 'Emission peak',
+      tblPeakPos: 'Peak position',
+      tblCentroid: 'Centroid ⟨<var>v</var>⟩',
+      tblFwhm: 'Width <var>W</var><sub>50</sub> (FWHM)',
+      tblSigmaV: 'Dispersion <var>σ</var><sub>v</sub>',
+      tblTKinetic: 'Kinetic temp. upper limit <var>T</var><sub>k</sub>',
+      tblRms: 'RMS noise (outside ROI)',
+      tblSnr: 'Signal-to-noise ratio',
+      tblArea: 'Integrated area',
+      tblChannels: 'Channels in ROI',
+      tblNHiThin: '<var>N</var><sub>HI</sub> (opt. thin)',
+      tblNHiThick: '<var>N</var><sub>HI</sub> (<var>τ</var>-corrected)',
+      inspectorAria: 'Metadata and operations',
+      metaLegend: 'Active observation',
+      metaProfile: 'Profile',
+      metaOrigin: 'Source',
+      metaCoords: 'Coordinates',
+      metaFrame: 'Frame / LSR',
+      metaScale: 'Vertical scale',
+      metaResolution: 'Resolution',
+      blLegend: 'Baseline (non-destructive)',
+      blPoly: 'Polynomial',
+      blOrder0: 'Order 0 (constant)',
+      blOrder1: 'Order 1 (linear)',
+      blOrder2: 'Order 2 (quadratic)',
+      blOrder3: 'Order 3 (cubic)',
+      blRobust: 'Robust fit (3σ sigma-clipping)',
+      blShow: 'Show line-free windows and baseline curve',
+      blReset: 'Reset',
+      smLegend: 'Spectral smoothing (non-destructive)',
+      smFilter: 'Filter',
+      smNone: 'No smoothing (native)',
+      smBoxcar: 'Boxcar (moving average)',
+      smGaussian: 'Gaussian',
+      smHanning: 'Hanning (3 channels)',
+      smWidth: 'Width [channels]',
+      gLegend: 'Gaussian decomposition',
+      gComponents: 'Components',
+      gFit: 'Fit',
+      gClear: 'Clear',
+      secRotAria: 'Galactic kinematics',
+      rotHeading: 'Galactic kinematics — Tangent-point method',
+      rotLead: 'In the first Galactic quadrant (0° &lt; <var>l</var> &lt; 90°, <var>b</var> ≈ 0°), the terminal radial velocity <var>v</var><sub>LSR,max</sub> corresponds to the point where the line of sight is tangent to a circular orbit of radius <var>R</var><sub>tan</sub> = <var>R</var><sub>0</sub> sin(<var>l</var>).',
+      rotParamsLegend: 'Input parameters',
+      rotLLabel: 'Longitude <var>l</var> [°]',
+      rotCalc: 'Compute',
+      rotSync: 'Use active profile',
+      rotResultsLegend: 'Results (<var>R</var><sub>0</sub> = 8.122 kpc, <var>Θ</var><sub>0</sub> = 220 km/s)',
+      rotRtanLbl: 'Tangent radius <var>R</var><sub>tan</sub>',
+      rotThetaLbl: 'Circular speed <var>Θ</var>(<var>R</var><sub>tan</sub>)',
+      rotKepLbl: 'Keplerian reference',
+      rotDiffLbl: 'Difference Δ<var>Θ</var>',
+      canvasRotAria: 'Galactic rotation curve',
+      rotCaption: 'Comparison between the flat reference curve (<var>Θ</var><sub>0</sub> = 220 km/s), Keplerian decline scaled at the solar circle (<var>Θ</var> ∝ <var>R</var><sup>−1/2</sup>), inner-disk reference points (gray squares), and the computed tangent point.',
+      secRefAria: 'Technical reference',
+      refHeading: 'Constants, physical relations, and desktop tool',
+      refConstHeading: 'Adopted constants',
+      refColQty: 'Quantity',
+      refColSym: 'Symbol',
+      refColVal: 'Value',
+      refColNote: 'Note',
+      refC1Qty: 'H I rest frequency (F = 1 → 0)',
+      refC1Note: 'Neutral hydrogen 1s hyperfine transition',
+      refC2Qty: 'Rest wavelength',
+      refC2Note: 'c / ν₀ with c = 299792.458 km/s',
+      refC3Qty: 'Column density factor',
+      refC3Note: 'Optically thin approximation',
+      refC4Qty: 'Standard solar apex (IAU)',
+      refC4Note: 'Analytical LSR projection (no Earth ephemeris)',
+      refC5Qty: 'Galactic solar circle',
+      refC5Note: 'Reference for the tangent-point method',
+      refEqHeading: 'Physical relations',
+      refEq1: '<strong>Doppler conventions:</strong> radio <span class="mono">v = c (ν₀ − ν) / ν₀</span>; optical <span class="mono">v = c (ν₀ − ν) / ν</span>; relativistic <span class="mono">v = c (ν₀² − ν²) / (ν₀² + ν²)</span>.',
+      refEq2: '<strong>Local Standard of Rest (LSR) projection:</strong> <span class="mono">v<sub>LSR</sub> = v<sub>topo</sub> + v<sub>⊙</sub> [cos(b) cos(b<sub>⊙</sub>) cos(l − l<sub>⊙</sub>) + sin(b) sin(b<sub>⊙</sub>)]</span>. If an imported file does not declare <span class="mono">(l, b)</span> coordinates, the LSR correction is not fabricated and is marked unavailable.',
+      refEq3: '<strong>Column density <var>N</var><sub>HI</sub>:</strong> in the optically thin limit, <span class="mono">N<sub>HI</sub> = 1.8224 × 10¹⁸ cm⁻² · ∫ T<sub>B</sub>(v) dv</span>; with optical depth correction and spin temperature <var>T</var><sub>spin</sub>, <span class="mono">N<sub>HI</sub> = −1.8224 × 10¹⁸ · T<sub>spin</sub> · ∫ ln(1 − T<sub>B</sub>(v) / (T<sub>spin</sub> − T<sub>bg</sub>)) dv</span> with <span class="mono">T<sub>bg</sub> = 2.73 K</span>. Computed only when the vertical scale is calibrated in brightness temperature [K].',
+      refEq4: '<strong>Kinetic temperature upper bound:</strong> <span class="mono">T<sub>k</sub> ≤ m<sub>H</sub> σ<sub>v</sub>² / k<sub>B</sub> ≈ 121.2 · (σ<sub>v</sub> / [km/s])² K</span>.',
+      refEq5: '<strong>Tangent point (0° &lt; <var>l</var> &lt; 90°):</strong> <span class="mono">R<sub>tan</sub> = R₀ sin(l)</span> and <span class="mono">Θ(R<sub>tan</sub>) = v<sub>LSR,max</sub> + Θ₀ sin(l)</span>.',
+      refCliHeading: 'Local file import and Python CLI',
+      refCliP1: 'You can drag or open two-column <code>.csv</code>, <code>.tsv</code>, or <code>.txt</code> files (<code>frequency, intensity</code> or <code>velocity, intensity</code>; <code>#</code> comments and text headers are skipped automatically) or <code>.json</code> files exported by this tool. The importer automatically detects whether the X axis is frequency in Hz, kHz, MHz, GHz, or radial velocity in km/s. Tabular files without explicit Kelvin calibration are treated as relative power to avoid fabricating invalid column densities.',
+      refCliP2: 'To work with <strong>1D FITS files with spectral WCS</strong> and full topocentric → LSRK corrections (with UTC epoch, observatory location, and sky coordinates via <code>astropy.coordinates.SpectralCoord</code>), install the local Python package:',
+      footerLicense: '<strong>Public Domain — CC0 1.0 Universal:</strong> original code, synthetic profiles, and documentation of <code>h-line-workbench</code> are dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="LICENSE">LICENSE</a>). External Python package dependencies (<code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>astropy</code>, <code>PySide6</code>, <code>pyqtgraph</code>) retain their original licenses.'
+    }
+  };
+
   class HLineApp {
     constructor() {
       this.engine = new window.HLineEngine();
@@ -42,7 +263,9 @@
         onROISelect: (x0, x1) => this._handlePlotROISelect(x0, x1)
       });
 
+      this.lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
       this._initTheme();
+      this._initLang();
       this._initCatalogDOM();
       this._bindEvents();
 
@@ -102,6 +325,93 @@
       }
     }
 
+    /* ======================== Language Management ======================== */
+
+    _t(key) {
+      const dict = I18N[this.lang] || I18N.es;
+      return dict[key] !== undefined ? dict[key] : (I18N.es[key] || key);
+    }
+
+    _isEn() {
+      return this.lang === 'en';
+    }
+
+    _initLang() {
+      const initial = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+      this._applyLang(initial, false);
+    }
+
+    _applyLang(lang, persist = true) {
+      const valid = lang === 'en' ? 'en' : 'es';
+      this.lang = valid;
+      document.documentElement.dataset.lang = valid;
+      document.documentElement.lang = valid;
+      document.title = this._t('pageTitle');
+
+      if (persist) {
+        try {
+          localStorage.setItem('hline-lang', valid);
+        } catch (e) {}
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-lang-choice') === valid;
+        btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = this._t(key);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        el.innerHTML = this._t(key);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria');
+        el.setAttribute('aria-label', this._t(key));
+      });
+
+      this._refreshCatalogLabels();
+
+      const subBtn = document.getElementById('toggleBaselineSubBtn');
+      if (subBtn) {
+        subBtn.textContent = this.isBaselineSubtracted
+          ? (this._isEn() ? 'Show raw spectrum' : 'Mostrar espectro crudo')
+          : (this._isEn() ? 'Subtract baseline' : 'Sustraer línea base');
+      }
+
+      if (this.activeSpectrum) {
+        this._recomputeAll({ preserveROI: true });
+        this._updateCursorReadout(null);
+      } else {
+        this._clearGaussianDOM();
+      }
+      if (this.currentRotationPoint) {
+        const noteEl = document.getElementById('rotNote');
+        if (noteEl && !this.currentRotationPoint.valid) {
+          noteEl.textContent = this._isEn()
+            ? 'The tangent-point method requires 0° < l < 90°.'
+            : 'El método del punto tangente requiere 0° < l < 90°.';
+        }
+        this.plotter.renderRotationCurve(this.currentRotationPoint, this._getTangentCatalogPoints());
+      }
+    }
+
+    _refreshCatalogLabels() {
+      const catSelect = document.getElementById('catalogSelect');
+      if (!catSelect) return;
+      const isEn = this._isEn();
+      this.catalog.forEach((item) => {
+        const opt = catSelect.querySelector(`option[value="${item.id}"]`);
+        if (opt) opt.textContent = isEn ? (item.nameEn || item.name) : item.name;
+      });
+      const customOpt = catSelect.querySelector('option[value="__custom__"]');
+      if (customOpt && this.activeSpectrum) {
+        customOpt.textContent = `${isEn ? 'Local file' : 'Archivo local'}: ${this.activeSpectrum.name}`;
+      }
+    }
+
     /* ======================== Initialization ======================== */
 
     _initCatalogDOM() {
@@ -111,7 +421,7 @@
       this.catalog.forEach((item) => {
         const opt = document.createElement('option');
         opt.value = item.id;
-        opt.textContent = item.name;
+        opt.textContent = this._isEn() ? (item.nameEn || item.name) : item.name;
         catSelect.appendChild(opt);
       });
     }
@@ -121,6 +431,13 @@
       document.querySelectorAll('.theme-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           this._applyThemeMode(btn.getAttribute('data-theme-choice'), true);
+        });
+      });
+
+      // Language switcher buttons
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this._applyLang(btn.getAttribute('data-lang-choice'), true);
         });
       });
 
@@ -399,11 +716,11 @@
       const lsrOffset = (hasLsr && this.applyLsr) ? this.activeSpectrum.deltaVLsr : 0.0;
       if (lsrInlineStatus) {
         if (!hasLsr) {
-          lsrInlineStatus.textContent = '(no disp.)';
+          lsrInlineStatus.textContent = this._isEn() ? '(N/A)' : '(no disp.)';
         } else if (this.applyLsr) {
           lsrInlineStatus.textContent = `${lsrOffset >= 0 ? '+' : ''}${lsrOffset.toFixed(2)} km/s`;
         } else {
-          lsrInlineStatus.textContent = 'topocéntrico';
+          lsrInlineStatus.textContent = this._isEn() ? 'topocentric' : 'topocéntrico';
         }
       }
 
@@ -473,7 +790,9 @@
       const unitStr = this.activeSpectrum.intensityUnit || 'u.a.';
       const blInfo = document.getElementById('baselineInfo');
       if (blInfo) {
-        blInfo.textContent = `Polinomio gr. ${this.baselineOrder} · ${blRes.usedPoints} canales · RMS base: ${blRes.rmsResidual.toFixed(3)} ${unitStr}`;
+        blInfo.textContent = this._isEn()
+          ? `Poly deg. ${this.baselineOrder} · ${blRes.usedPoints} channels · Base RMS: ${blRes.rmsResidual.toFixed(3)} ${unitStr}`
+          : `Polinomio gr. ${this.baselineOrder} · ${blRes.usedPoints} canales · RMS base: ${blRes.rmsResidual.toFixed(3)} ${unitStr}`;
       }
 
       // Update smoothing resolution cost readout
@@ -481,11 +800,18 @@
       const smoothInfo = document.getElementById('smoothInfo');
       if (smoothInfo) {
         if (this.smoothMethod === 'none') {
-          smoothInfo.textContent = `Resolución nativa: Δv = ${dvChan.toFixed(2)} km/s/canal`;
+          smoothInfo.textContent = this._isEn()
+            ? `Native resolution: Δv = ${dvChan.toFixed(2)} km/s/ch`
+            : `Resolución nativa: Δv = ${dvChan.toFixed(2)} km/s/canal`;
         } else if (this.smoothMethod === 'hanning') {
-          smoothInfo.textContent = `Hanning (3 ch) · Δv efectiva ≈ ${(dvChan * 2.0).toFixed(2)} km/s (nativa ${dvChan.toFixed(2)} km/s)`;
+          smoothInfo.textContent = this._isEn()
+            ? `Hanning (3 ch) · effective Δv ≈ ${(dvChan * 2.0).toFixed(2)} km/s (native ${dvChan.toFixed(2)} km/s)`
+            : `Hanning (3 ch) · Δv efectiva ≈ ${(dvChan * 2.0).toFixed(2)} km/s (nativa ${dvChan.toFixed(2)} km/s)`;
         } else {
-          smoothInfo.textContent = `${this.smoothMethod === 'boxcar' ? 'Boxcar' : 'Gaussiano'} (${this.smoothWindow} ch) · Δv efectiva ≈ ${(dvChan * this.smoothWindow).toFixed(2)} km/s`;
+          const mName = this.smoothMethod === 'boxcar' ? 'Boxcar' : (this._isEn() ? 'Gaussian' : 'Gaussiano');
+          smoothInfo.textContent = this._isEn()
+            ? `${mName} (${this.smoothWindow} ch) · effective Δv ≈ ${(dvChan * this.smoothWindow).toFixed(2)} km/s`
+            : `${mName} (${this.smoothWindow} ch) · Δv efectiva ≈ ${(dvChan * this.smoothWindow).toFixed(2)} km/s`;
         }
       }
 
@@ -507,12 +833,16 @@
 
       const hasLsr = this._hasValidLsr();
       const isKms = this.spectralUnit === 'km/s';
-      const convLabel = { radio: 'radio', optical: 'óptica', relativistic: 'relativista' }[this.dopplerConvention] || 'radio';
-      const frameLabel = (hasLsr && this.applyLsr) ? 'LSR' : 'topocéntrica';
-      const yUnit = this.activeSpectrum.intensityUnit || 'u.a.';
+      const isEn = this._isEn();
+      const convMap = isEn
+        ? { radio: 'radio', optical: 'optical', relativistic: 'relativistic' }
+        : { radio: 'radio', optical: 'óptica', relativistic: 'relativista' };
+      const convLabel = convMap[this.dopplerConvention] || 'radio';
+      const frameLabel = (hasLsr && this.applyLsr) ? 'LSR' : (isEn ? 'topocentric' : 'topocéntrica');
+      const yUnit = this.activeSpectrum.intensityUnit || (isEn ? 'a.u.' : 'u.a.');
       const yLabel = this.activeSpectrum.isCalibratedK
-        ? 'Temperatura de brillo T_B [K]'
-        : `Intensidad relativa [${yUnit}]`;
+        ? (isEn ? 'Brightness temperature T_B [K]' : 'Temperatura de brillo T_B [K]')
+        : (isEn ? `Relative intensity [${yUnit}]` : `Intensidad relativa [${yUnit}]`);
 
       let xLabel;
       let restRefX;
@@ -522,14 +852,16 @@
 
       if (isKms) {
         this.activeX = this.velAxis;
-        xLabel = `Velocidad radial (${frameLabel}, conv. ${convLabel}) [km/s]`;
+        xLabel = isEn
+          ? `Radial velocity (${frameLabel}, ${convLabel} conv.) [km/s]`
+          : `Velocidad radial (${frameLabel}, conv. ${convLabel}) [km/s]`;
         restRefX = 0.0;
         restRefLabel = 'v = 0 km/s';
         plotWindows = this.baselineWindowsKms;
         plotROI = this.currentROI;
       } else {
         this.activeX = this.freqAxis;
-        xLabel = 'Frecuencia observada [MHz]';
+        xLabel = isEn ? 'Observed frequency [MHz]' : 'Frecuencia observada [MHz]';
         restRefX = this.engine.constants.HI_REST_FREQ_MHZ;
         restRefLabel = 'ν₀ = 1420.406 MHz';
         const lsrOffset = (hasLsr && this.applyLsr) ? this.activeSpectrum.deltaVLsr : 0.0;
@@ -570,9 +902,10 @@
         if (el) el.textContent = text;
       };
 
-      setText('metaTitle', s.name);
-      setText('metaSource', s.source || 'Archivo local');
-      setText('metaDesc', s.description || '');
+      const isEn = this._isEn();
+      setText('metaTitle', isEn ? (s.nameEn || s.name) : s.name);
+      setText('metaSource', isEn ? (s.sourceEn || s.source || 'Local file') : (s.source || 'Archivo local'));
+      setText('metaDesc', isEn ? (s.descriptionEn || s.description || '') : (s.description || ''));
 
       const hasLsr = this._hasValidLsr();
       if (hasLsr) {
@@ -581,14 +914,21 @@
           'metaLsr',
           this.applyLsr
             ? `LSR (Δv = ${s.deltaVLsr >= 0 ? '+' : ''}${s.deltaVLsr.toFixed(2)} km/s)`
-            : `Topocéntrico (Δv_LSR disp.: ${s.deltaVLsr >= 0 ? '+' : ''}${s.deltaVLsr.toFixed(2)} km/s)`
+            : (isEn
+              ? `Topocentric (Δv_LSR avail.: ${s.deltaVLsr >= 0 ? '+' : ''}${s.deltaVLsr.toFixed(2)} km/s)`
+              : `Topocéntrico (Δv_LSR disp.: ${s.deltaVLsr >= 0 ? '+' : ''}${s.deltaVLsr.toFixed(2)} km/s)`)
         );
       } else {
-        setText('metaCoords', 'DESCONOCIDO');
-        setText('metaLsr', 'Topocéntrico (LSR no disponible)');
+        setText('metaCoords', isEn ? 'UNKNOWN' : 'DESCONOCIDO');
+        setText('metaLsr', isEn ? 'Topocentric (LSR unavailable)' : 'Topocéntrico (LSR no disponible)');
       }
 
-      setText('metaIntensityUnit', s.isCalibratedK ? 'T_B [K] (calibrado)' : `Potencia relativa [${s.intensityUnit || 'u.a.'}]`);
+      setText(
+        'metaIntensityUnit',
+        s.isCalibratedK
+          ? (isEn ? 'T_B [K] (calibrated)' : 'T_B [K] (calibrado)')
+          : (isEn ? `Relative power [${s.intensityUnit || 'a.u.'}]` : `Potencia relativa [${s.intensityUnit || 'u.a.'}]`)
+      );
       const dv = this._getChannelWidthKms();
       const dfKhz = Math.abs(this.freqAxis[this.freqAxis.length - 1] - this.freqAxis[0]) / (this.freqAxis.length - 1) * 1000.0;
       setText('metaResolution', `${s.rawIntensities.length} ch · ${dv.toFixed(2)} km/s (${dfKhz.toFixed(1)} kHz)`);
@@ -598,7 +938,7 @@
       const el = document.getElementById('cursorReadout');
       if (!el) return;
       if (!cursor || !this.activeSpectrum) {
-        el.textContent = 'Cursor: mové el puntero sobre el espectro';
+        el.textContent = this._isEn() ? 'Cursor: move pointer over the spectrum' : 'Cursor: mové el puntero sobre el espectro';
         return;
       }
       const idx = cursor.index;
@@ -606,7 +946,7 @@
       const fVal = this.freqAxis[idx];
       const yUnit = this.activeSpectrum.intensityUnit || 'u.a.';
       const ySym = this.activeSpectrum.isCalibratedK ? 'T_B' : 'I';
-      el.textContent = `Canal ${idx + 1} · v = ${vVal.toFixed(2)} km/s · ν = ${fVal.toFixed(4)} MHz · ${ySym} = ${cursor.dataY.toFixed(2)} ${yUnit}`;
+      el.textContent = `${this._isEn() ? 'Channel' : 'Canal'} ${idx + 1} · v = ${vVal.toFixed(2)} km/s · ν = ${fVal.toFixed(4)} MHz · ${ySym} = ${cursor.dataY.toFixed(2)} ${yUnit}`;
     }
 
     _handlePlotROISelect(x0, x1) {
@@ -658,7 +998,9 @@
       this.isBaselineSubtracted = !this.isBaselineSubtracted;
       const btn = document.getElementById('toggleBaselineSubBtn');
       if (btn) {
-        btn.textContent = this.isBaselineSubtracted ? 'Mostrar espectro crudo' : 'Sustraer línea base';
+        btn.textContent = this.isBaselineSubtracted
+          ? (this._isEn() ? 'Show raw spectrum' : 'Mostrar espectro crudo')
+          : (this._isEn() ? 'Subtract baseline' : 'Sustraer línea base');
       }
       this._recomputeProcessing();
     }
@@ -681,7 +1023,7 @@
       if (blOrder) blOrder.value = '1';
       if (blRob) blRob.checked = true;
       if (blShow) blShow.checked = true;
-      if (blSubBtn) blSubBtn.textContent = 'Sustraer línea base';
+      if (blSubBtn) blSubBtn.textContent = this._isEn() ? 'Subtract baseline' : 'Sustraer línea base';
       if (smMeth) smMeth.value = 'none';
       if (smWin) {
         smWin.value = '5';
@@ -721,7 +1063,7 @@
       if (!res || !res.valid) {
         ['resPeakTb', 'resPeakV', 'resCentroid', 'resFwhm', 'resSigmaV', 'resTKinetic', 'resRms', 'resSnr', 'resArea', 'resChannels', 'resNHiThin', 'resNHiThick']
           .forEach((id) => setVal(id, '—'));
-        if (foot) foot.textContent = res ? res.error : 'Sin datos suficientes.';
+        if (foot) foot.textContent = this._isEn() ? 'Insufficient channels in selected region.' : (res ? res.error : 'Sin datos suficientes.');
         return res;
       }
 
@@ -743,18 +1085,27 @@
         if (res.nHiThick !== null) {
           setVal('resNHiThick', `${res.nHiThick.toExponential(3)} cm⁻²`);
         } else {
-          setVal('resNHiThick', 'T_spin no fijada');
+          setVal('resNHiThick', this._isEn() ? 'T_spin not set' : 'T_spin no fijada');
         }
         if (foot) {
-          const modeTxt = this.isBaselineSubtracted ? 'sobre espectro con línea base sustraída' : 'sobre espectro crudo (sin sustracción de línea base)';
-          const satTxt = res.opticalDepthSaturated ? ' · Nota: T_B alcanza T_spin − T_bg en algún canal (τ truncada).' : '';
-          foot.textContent = `Medición en [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s ${modeTxt}.${satTxt}`;
+          if (this._isEn()) {
+            const modeTxt = this.isBaselineSubtracted ? 'on baseline-subtracted spectrum' : 'on raw spectrum (without baseline subtraction)';
+            const satTxt = res.opticalDepthSaturated ? ' · Note: T_B reaches T_spin − T_bg in some channel (τ clamped).' : '';
+            foot.textContent = `Measured over [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s ${modeTxt}.${satTxt}`;
+          } else {
+            const modeTxt = this.isBaselineSubtracted ? 'sobre espectro con línea base sustraída' : 'sobre espectro crudo (sin sustracción de línea base)';
+            const satTxt = res.opticalDepthSaturated ? ' · Nota: T_B alcanza T_spin − T_bg en algún canal (τ truncada).' : '';
+            foot.textContent = `Medición en [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s ${modeTxt}.${satTxt}`;
+          }
         }
       } else {
-        setVal('resNHiThin', 'N/A (sin calibrar en K)');
-        setVal('resNHiThick', 'N/A (sin calibrar en K)');
+        const naTxt = this._isEn() ? 'N/A (uncalibrated in K)' : 'N/A (sin calibrar en K)';
+        setVal('resNHiThin', naTxt);
+        setVal('resNHiThick', naTxt);
         if (foot) {
-          foot.textContent = `Medición en [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s en escala relativa. N_HI requiere calibración a temperatura de brillo T_B [K].`;
+          foot.textContent = this._isEn()
+            ? `Measured over [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s on relative scale. N_HI requires brightness temperature T_B [K] calibration.`
+            : `Medición en [${this.currentROI[0].toFixed(1)}, ${this.currentROI[1].toFixed(1)}] km/s en escala relativa. N_HI requiere calibración a temperatura de brillo T_B [K].`;
         }
       }
 
@@ -783,7 +1134,7 @@
       const sumEl = document.getElementById('gaussSummary');
       const wrapEl = document.getElementById('gaussTableWrap');
       const bodyEl = document.getElementById('gaussTableBody');
-      if (sumEl) sumEl.textContent = 'Sin ajuste activo.';
+      if (sumEl) sumEl.textContent = this._isEn() ? 'No active fit.' : 'Sin ajuste activo.';
       if (wrapEl) wrapEl.hidden = true;
       if (bodyEl) bodyEl.innerHTML = '';
     }
@@ -794,7 +1145,7 @@
       const bodyEl = document.getElementById('gaussTableBody');
       if (!res || !res.components || res.components.length === 0) {
         this._clearGaussianDOM();
-        if (sumEl) sumEl.textContent = 'No se detectaron componentes significativas.';
+        if (sumEl) sumEl.textContent = this._isEn() ? 'No significant components detected.' : 'No se detectaron componentes significativas.';
         return;
       }
 
@@ -802,7 +1153,8 @@
       const uY = this.activeSpectrum ? (this.activeSpectrum.intensityUnit || 'u.a.') : 'K';
 
       if (sumEl) {
-        sumEl.textContent = `${res.components.length} comp. · χ²_red = ${res.reducedChi2.toFixed(3)} (${this.isBaselineSubtracted ? 'sustraído' : 'crudo'})`;
+        const modeLbl = this._isEn() ? (this.isBaselineSubtracted ? 'subtracted' : 'raw') : (this.isBaselineSubtracted ? 'sustraído' : 'crudo');
+        sumEl.textContent = `${res.components.length} comp. · χ²_red = ${res.reducedChi2.toFixed(3)} (${modeLbl})`;
       }
       if (bodyEl) {
         bodyEl.innerHTML = '';
@@ -827,13 +1179,15 @@
     _syncRotationFromActive() {
       const noteEl = document.getElementById('rotNote');
       if (!this.activeSpectrum || !this._hasValidLsr()) {
-        if (noteEl) noteEl.textContent = 'El perfil activo no tiene coordenadas galácticas (l, b).';
+        if (noteEl) noteEl.textContent = this._isEn() ? 'Active profile has no Galactic (l, b) coordinates.' : 'El perfil activo no tiene coordenadas galácticas (l, b).';
         return;
       }
       const l = this.activeSpectrum.coords.l;
       if (l <= 0 || l >= 90) {
         if (noteEl) {
-          noteEl.textContent = `El perfil activo está en l = ${l.toFixed(1)}°, fuera del primer cuadrante (0° < l < 90°) requerido por el método del punto tangente.`;
+          noteEl.textContent = this._isEn()
+            ? `Active profile is at l = ${l.toFixed(1)}°, outside the first quadrant (0° < l < 90°) required by the tangent-point method.`
+            : `El perfil activo está en l = ${l.toFixed(1)}°, fuera del primer cuadrante (0° < l < 90°) requerido por el método del punto tangente.`;
         }
         return;
       }
@@ -858,7 +1212,7 @@
       };
 
       if (!Number.isFinite(lDeg) || !Number.isFinite(vLsrMax)) {
-        if (noteEl) noteEl.textContent = 'Ingresá valores numéricos válidos para l y v_LSR,max.';
+        if (noteEl) noteEl.textContent = this._isEn() ? 'Enter valid numeric values for l and v_LSR,max.' : 'Ingresá valores numéricos válidos para l y v_LSR,max.';
         return null;
       }
 
@@ -866,11 +1220,11 @@
       this.currentRotationPoint = res;
 
       if (!res.valid) {
-        setVal('rotRtan', 'Fuera de rango');
+        setVal('rotRtan', this._isEn() ? 'Out of range' : 'Fuera de rango');
         setVal('rotThetaObs', '—');
         setVal('rotThetaKep', '—');
         setVal('rotDarkMatterDiff', '—');
-        if (noteEl) noteEl.textContent = 'El método del punto tangente requiere 0° < l < 90°.';
+        if (noteEl) noteEl.textContent = this._isEn() ? 'The tangent-point method requires 0° < l < 90°.' : 'El método del punto tangente requiere 0° < l < 90°.';
         this.plotter.renderRotationCurve(res, this._getTangentCatalogPoints());
         return res;
       }
@@ -921,14 +1275,14 @@
               customOpt.value = '__custom__';
               catSelect.appendChild(customOpt);
             }
-            customOpt.textContent = `Archivo local: ${file.name}`;
+            customOpt.textContent = `${this._isEn() ? 'Local file' : 'Archivo local'}: ${file.name}`;
             catSelect.value = '__custom__';
           }
 
           this.resetProcessing(false);
           this._recomputeAll({ preserveROI: false });
         } catch (err) {
-          this._setNotice(`Error al importar "${file.name}": ${err.message}`, true);
+          this._setNotice(`${this._isEn() ? 'Error importing' : 'Error al importar'} "${file.name}": ${err.message}`, true);
         }
       };
       reader.readAsText(file);
@@ -962,7 +1316,9 @@
         id: 'custom-json',
         name: meta.name || filename,
         description: 'Espectro importado desde archivo JSON local.',
+        descriptionEn: 'Spectrum imported from local JSON file.',
         source: `Archivo local (${filename})`,
+        sourceEn: `Local file (${filename})`,
         isCalibratedK,
         intensityUnit: isCalibratedK ? 'K' : (meta.intensityUnit || 'u.a.'),
         originAxis: isFreq ? 'frequency' : 'velocity',
@@ -973,7 +1329,7 @@
         rawIntensities: intensity.map(Number),
         recommendedWindows: []
       };
-      this._setNotice(`Archivo "${filename}" cargado (${axis.length} canales).`);
+      this._setNotice(this._isEn() ? `File "${filename}" loaded (${axis.length} channels).` : `Archivo "${filename}" cargado (${axis.length} canales).`);
     }
 
     _loadTabularText(text, filename) {
@@ -1044,7 +1400,9 @@
         id: 'custom-csv',
         name: filename,
         description: `Archivo tabular local (${xs.length} canales). Eje X detectado como ${detectedUnitLabel}. Coordenadas galácticas no especificadas en el archivo.`,
+        descriptionEn: `Local tabular file (${xs.length} channels). X axis detected as ${detectedUnitLabel}. Galactic coordinates not specified in file.`,
         source: `Archivo local (${filename})`,
+        sourceEn: `Local file (${filename})`,
         isCalibratedK: hasKelvinHeader,
         intensityUnit: hasKelvinHeader ? 'K' : 'u.a.',
         originAxis,
@@ -1062,7 +1420,7 @@
         this.setSpectralUnit('km/s');
       }
 
-      this._setNotice(`Archivo "${filename}" cargado (${xs.length} canales, eje detectado: ${detectedUnitLabel}).`);
+      this._setNotice(this._isEn() ? `File "${filename}" loaded (${xs.length} channels, detected axis: ${detectedUnitLabel}).` : `Archivo "${filename}" cargado (${xs.length} canales, eje detectado: ${detectedUnitLabel}).`);
     }
 
     exportCSV() {

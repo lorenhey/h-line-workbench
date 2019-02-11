@@ -4,12 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hline-workbench"
-version = "2.0.0"
-description = "Un visor y banco de trabajo pequeño para espectros de la línea H I de 21 cm, perfil Doppler/LSR y curva de rotación galáctica."
+version = "0.9.0"
+description = "Herramienta de escritorio y librería Python para inspeccionar y procesar espectros de la línea H I de 21 cm, perfil Doppler/LSR y curva de rotación galáctica. / Desktop tool and Python library to inspect and process 21 cm H I line spectra, Doppler/LSR profiles, and Galactic rotation curves."
 readme = "README.md"
-authors = [
-    { name = "Loren", email = "lorenhey@example.com" }
-]
 license = { file = "LICENSE" }
 classifiers = [
     "Development Status :: 5 - Production/Stable",

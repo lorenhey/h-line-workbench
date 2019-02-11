@@ -1,3 +1,5 @@
+"""Ventana principal de h-line-workbench. / Main window for h-line-workbench."""
+
 import sys
 from pathlib import Path
 from PySide6.QtWidgets import (
@@ -19,7 +21,7 @@ from hline_workbench.ui.waterfall_plot import WaterfallWidget, SweepWidget
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("H-Line Workbench")
+        self.setWindowTitle("h-line-workbench — Espectroscopía H I 21 cm / 21 cm H I Spectroscopy")
         self.resize(1000, 600)
         
         self.spectra_list = []
@@ -34,24 +36,24 @@ class MainWindow(QMainWindow):
         
         self.tab_spectrum = QWidget()
         self.layout = QVBoxLayout(self.tab_spectrum)
-        self.tabs.addTab(self.tab_spectrum, "Spectrum")
+        self.tabs.addTab(self.tab_spectrum, "Espectro / Spectrum")
         
         self.waterfall_widget = WaterfallWidget()
-        self.tabs.addTab(self.waterfall_widget, "Waterfall")
+        self.tabs.addTab(self.waterfall_widget, "Cascada / Waterfall")
         
         self.sweep_widget = SweepWidget()
-        self.tabs.addTab(self.sweep_widget, "Galactic Sweep")
+        self.tabs.addTab(self.sweep_widget, "Barrido galáctico / Galactic Sweep")
         
         # Toolbar (simple buttons in a layout for now)
         self.toolbar_layout = QHBoxLayout()
-        self.btn_open = QPushButton("Open...")
+        self.btn_open = QPushButton("Abrir… / Open...")
         self.btn_open.clicked.connect(self.open_file)
         
         self.btn_toggle_units = QPushButton("MHz ↔ km/s")
         self.btn_toggle_units.clicked.connect(self.toggle_units)
         self.btn_toggle_units.setEnabled(False)
         
-        self.btn_baseline = QPushButton("Baseline: Off")
+        self.btn_baseline = QPushButton("Línea base: No / Baseline: Off")
         self.btn_baseline.clicked.connect(self.toggle_baseline)
         self.btn_baseline.setEnabled(False)
         
@@ -79,7 +81,7 @@ class MainWindow(QMainWindow):
         self.proxy = pg.SignalProxy(self.plot_widget.scene().sigMouseMoved, rateLimit=60, slot=self.mouseMoved)
         
         # Status bar
-        self.statusBar().showMessage("Ready. Drag and drop a CSV file.")
+        self.statusBar().showMessage("Listo. Arrastrá un archivo CSV/FITS. / Ready. Drag and drop a CSV/FITS file.")
         
         # Inspector Dock
         self.setup_inspector()
@@ -95,7 +97,7 @@ class MainWindow(QMainWindow):
         self.region.hide()
 
     def setup_inspector(self):
-        self.dock = QDockWidget("Inspector", self)
+        self.dock = QDockWidget("Inspector / Inspector", self)
         self.dock.setAllowedAreas(Qt.LeftDockWidgetArea | Qt.RightDockWidgetArea)
         
         widget = QWidget()
@@ -106,10 +108,10 @@ class MainWindow(QMainWindow):
         self.lbl_mode = QLabel("-")
         self.lbl_cw = QLabel("-")
         
-        layout.addRow("File:", self.lbl_filename)
-        layout.addRow("Points:", self.lbl_points)
-        layout.addRow("Axis:", self.lbl_mode)
-        layout.addRow("Resolution:", self.lbl_cw)
+        layout.addRow("Archivo / File:", self.lbl_filename)
+        layout.addRow("Puntos / Points:", self.lbl_points)
+        layout.addRow("Eje / Axis:", self.lbl_mode)
+        layout.addRow("Resolución / Resolution:", self.lbl_cw)
         
         self.dock.setWidget(widget)
         self.addDockWidget(Qt.RightDockWidgetArea, self.dock)
@@ -127,7 +129,7 @@ class MainWindow(QMainWindow):
             self.load_spectrum(filepath)
             
     def open_file(self):
-        filepath, _ = QFileDialog.getOpenFileName(self, "Open Spectrum", "", "Data Files (*.csv *.txt *.tsv *.fits);;All Files (*)")
+        filepath, _ = QFileDialog.getOpenFileName(self, "Abrir espectro / Open Spectrum", "", "Archivos de datos / Data Files (*.csv *.txt *.tsv *.fits);;Todos / All Files (*)")
         if filepath:
             self.load_spectrum(filepath)
             
@@ -141,7 +143,7 @@ class MainWindow(QMainWindow):
             
             self.btn_toggle_units.setEnabled(True)
             self.btn_baseline.setEnabled(True)
-            self.statusBar().showMessage(f"Loaded {filepath}")
+            self.statusBar().showMessage(f"Cargado / Loaded: {filepath}")
             
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
@@ -158,8 +160,8 @@ class MainWindow(QMainWindow):
         self.curve.setData(x[idx], y[idx])
         
         unit_str = str(self.spectrum.spectral_axis.unit)
-        self.plot_widget.setLabel('bottom', "Axis", units=unit_str)
-        self.plot_widget.setLabel('left', "Intensity (relative)")
+        self.plot_widget.setLabel('bottom', "Eje / Axis", units=unit_str)
+        self.plot_widget.setLabel('left', "Intensidad (relativa) / Intensity (relative)")
         
         self.region.hide() # hide region initially
 
@@ -171,11 +173,11 @@ class MainWindow(QMainWindow):
         self.lbl_points.setText(str(len(self.spectrum.intensity)))
         
         if self.spectrum.is_velocity:
-            self.lbl_mode.setText(f"Velocity ({self.spectrum.metadata.get('doppler_convention', 'radio')})")
+            self.lbl_mode.setText(f"Velocidad / Velocity ({self.spectrum.metadata.get('doppler_convention', 'radio')})")
             cw = self.spectrum.get_channel_width()
             self.lbl_cw.setText(f"{cw.value:.2f} {cw.unit}")
         else:
-            self.lbl_mode.setText("Frequency")
+            self.lbl_mode.setText("Frecuencia / Frequency")
             cw = self.spectrum.get_channel_width()
             self.lbl_cw.setText(f"{cw.value:.2f} {cw.unit}")
 
@@ -188,11 +190,11 @@ class MainWindow(QMainWindow):
             # If we had a baseline active, we should theoretically re-apply it on the velocity axis 
             # or map the windows. For v1 simplicity, let's turn off baseline on axis change, or use raw.
             self.is_baseline_active = False
-            self.btn_baseline.setText("Baseline: Off")
+            self.btn_baseline.setText("Línea base: No / Baseline: Off")
         else:
             self.spectrum = self.spectrum.to_frequency()
             self.is_baseline_active = False
-            self.btn_baseline.setText("Baseline: Off")
+            self.btn_baseline.setText("Línea base: No / Baseline: Off")
             
         self.update_plot()
         self.update_inspector()
@@ -216,11 +218,11 @@ class MainWindow(QMainWindow):
                 new_spec, bl = apply_baseline(self.spectrum, [w1, w2], order=1, robust=True)
                 self.spectrum = new_spec
                 self.update_plot()
-                self.btn_baseline.setText("Baseline: On")
-                self.statusBar().showMessage("Baseline removed (auto margins).")
+                self.btn_baseline.setText("Línea base: Sí / Baseline: On")
+                self.statusBar().showMessage("Línea base sustraída (márgenes automáticos). / Baseline removed (auto margins).")
             except Exception as e:
                 self.is_baseline_active = False
-                QMessageBox.warning(self, "Baseline Error", str(e))
+                QMessageBox.warning(self, "Error de línea base / Baseline Error", str(e))
         else:
             # Revert to raw, but keep axis unit
             is_vel = self.spectrum.is_velocity
@@ -228,8 +230,8 @@ class MainWindow(QMainWindow):
             if is_vel:
                 self.spectrum = self.spectrum.to_velocity()
             self.update_plot()
-            self.btn_baseline.setText("Baseline: Off")
-            self.statusBar().showMessage("Baseline reverted.")
+            self.btn_baseline.setText("Línea base: No / Baseline: Off")
+            self.statusBar().showMessage("Línea base restablecida. / Baseline reverted.")
 
     def mouseMoved(self, evt):
         pos = evt[0]

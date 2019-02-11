@@ -317,7 +317,7 @@
         ctx.fillStyle = pal.textMuted;
         ctx.font = '14px "Liberation Sans", Helvetica, Arial, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Sin datos de observación cargados', width / 2, height / 2);
+        ctx.fillText(document.documentElement.dataset.lang === 'en' ? 'No observation data loaded' : 'Sin datos de observación cargados', width / 2, height / 2);
         return;
       }
 
@@ -697,16 +697,17 @@
         ctx.fillText(th.toString(), pLeft - 8, py + 4);
       }
 
+      const isEn = document.documentElement.dataset.lang === 'en';
       // Axis labels
       ctx.fillStyle = pal.text;
       ctx.font = '13px "Liberation Sans", Helvetica, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Radio galactocéntrico R [kpc]', pLeft + pW / 2, pBottom + 37);
+      ctx.fillText(isEn ? 'Galactocentric radius R [kpc]' : 'Radio galactocéntrico R [kpc]', pLeft + pW / 2, pBottom + 37);
 
       ctx.save();
       ctx.translate(18, pTop + pH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillText('Velocidad circular Θ(R) [km/s]', 0, 0);
+      ctx.fillText(isEn ? 'Circular speed Θ(R) [km/s]' : 'Velocidad circular Θ(R) [km/s]', 0, 0);
       ctx.restore();
 
       const r0 = currentPoint && currentPoint.r0Kpc ? currentPoint.r0Kpc : 8.122;
@@ -771,7 +772,7 @@
       ctx.fillStyle = pal.text;
       ctx.font = '11px "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Sol (R₀)', sunX, sunY - 11);
+      ctx.fillText(isEn ? 'Sun (R₀)' : 'Sol (R₀)', sunX, sunY - 11);
 
       // 5. Active tangent point
       if (currentPoint && currentPoint.valid && Number.isFinite(currentPoint.rTanKpc)) {
@@ -815,7 +816,7 @@
       ctx.lineTo(legX + 28, legY + 18);
       ctx.stroke();
       ctx.fillStyle = pal.text;
-      ctx.fillText('Referencia plana (Θ₀ = 220 km/s)', legX + 34, legY + 22);
+      ctx.fillText(isEn ? 'Flat reference (Θ₀ = 220 km/s)' : 'Referencia plana (Θ₀ = 220 km/s)', legX + 34, legY + 22);
 
       // Item 2: Keplerian
       ctx.strokeStyle = pal.kepler;
@@ -826,7 +827,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = pal.text;
-      ctx.fillText('Decaimiento kepleriano (∝ R⁻¹/²)', legX + 34, legY + 42);
+      ctx.fillText(isEn ? 'Keplerian decline (∝ R⁻¹/²)' : 'Decaimiento kepleriano (∝ R⁻¹/²)', legX + 34, legY + 42);
 
       // Item 3: Active point
       ctx.fillStyle = pal.activePoint;
@@ -834,7 +835,7 @@
       ctx.arc(legX + 19, legY + 58, 4, 0, 2 * Math.PI);
       ctx.fill();
       ctx.fillStyle = pal.text;
-      ctx.fillText('Punto tangente calculado', legX + 34, legY + 62);
+      ctx.fillText(isEn ? 'Computed tangent point' : 'Punto tangente calculado', legX + 34, legY + 62);
 
       ctx.restore();
 

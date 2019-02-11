@@ -37,7 +37,7 @@ def generate_synthetic_profile(noise_rms: float = 0.1, n_points: int = 1000) -> 
     
     metadata = {
         'generator': 'synthetic',
-        'obstime': Time('2026-09-15T00:00:00', format='isot', scale='utc'),
+        'obstime': Time('2022-09-15T00:00:00', format='isot', scale='utc'),
         'location': EarthLocation(lat=-35.0*u.deg, lon=-58.0*u.deg, height=20*u.m),
         'target': SkyCoord(l=120*u.deg, b=0*u.deg, frame='galactic')
     }
